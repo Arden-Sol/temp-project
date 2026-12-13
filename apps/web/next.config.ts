@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
   experimental: {
     useTypeScriptCli: true,
   },
+  output: 'standalone',
+  outputFileTracingRoot: new URL('../..', import.meta.url).pathname,
 };
 
 export default withVanillaExtract(nextConfig);
