@@ -1,0 +1,12 @@
+{
+  "name": "Nori",
+  "private": true,
+  "packageManager": "pnpm@12.4.2",
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.14"
+  }
+}
