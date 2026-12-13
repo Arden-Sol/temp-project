@@ -1,5 +1,6 @@
 import type { NextConfig } from 'next';
 import { createVanillaExtractPlugin } from '@vanilla-extract/next-plugin';
+import { fileURLToPath } from 'node:url';
 
 const withVanillaExtract = createVanillaExtractPlugin({
   unstable_turbopack: { mode: 'auto' },
@@ -13,7 +14,7 @@ const nextConfig: NextConfig = {
     useTypeScriptCli: true,
   },
   output: 'standalone',
-  outputFileTracingRoot: new URL('../..', import.meta.url).pathname,
+  outputFileTracingRoot: fileURLToPath(new URL('../..', import.meta.url)),
 };
 
 export default withVanillaExtract(nextConfig);
