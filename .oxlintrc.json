@@ -1,0 +1,9 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/.next/**",
+    "apps/web/src/gql/**",
+    "apps/api/src/prisma/contract.d.ts"
+  ]
+}

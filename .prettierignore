@@ -1,0 +1,8 @@
+node_modules
+dist
+.next
+pnpm-lock.yaml
+apps/api/src/prisma/contract.json
+apps/api/src/prisma/contract.d.ts
+apps/api/migrations
+apps/web/src/gql
