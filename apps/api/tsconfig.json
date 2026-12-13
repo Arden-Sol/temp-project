@@ -18,6 +18,7 @@
     "strictPropertyInitialization": false,
     "types": ["vitest/globals", "node"],
     "noEmit": true,
-    "moduleDetection": "force"
+    "moduleDetection": "force",
+    "resolveJsonModule": true
   }
 }
