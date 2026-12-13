@@ -2,6 +2,7 @@ packages:
   - "apps/*"
   - "packages/*"
 allowBuilds:
+  '@apollo/protobufjs': true
   '@parcel/watcher': true
   '@swc/core': true
   esbuild: true
