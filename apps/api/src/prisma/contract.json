@@ -8,6 +8,10 @@
       "model": "Content",
       "namespace": "public"
     },
+    "ContentImage": {
+      "model": "ContentImage",
+      "namespace": "public"
+    },
     "User": {
       "model": "User",
       "namespace": "public"
@@ -29,11 +33,43 @@
                 "value": "Place"
               }
             ]
+          },
+          "PublicNuriType": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "Type1",
+                "value": "Type1"
+              },
+              {
+                "name": "Type2",
+                "value": "Type2"
+              },
+              {
+                "name": "Type3",
+                "value": "Type3"
+              },
+              {
+                "name": "Type4",
+                "value": "Type4"
+              },
+              {
+                "name": "Unknown",
+                "value": "Unknown"
+              }
+            ]
           }
         },
         "models": {
           "Content": {
             "fields": {
+              "address": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "areaCode": {
                 "nullable": false,
                 "type": {
@@ -54,6 +90,20 @@
                   "plane": "domain"
                 }
               },
+              "closedDaysEn": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "closedDaysKo": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "endDate": {
                 "nullable": true,
                 "type": {
@@ -62,6 +112,27 @@
                   "typeParams": {
                     "precision": 3
                   }
+                }
+              },
+              "feeEn": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "feeKo": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "homepageUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
                 }
               },
               "id": {
@@ -75,6 +146,34 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "latitude": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "longitude": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "overviewEn": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "overviewKo": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -115,25 +214,85 @@
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
+              },
+              "usageHoursEn": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "usageHoursKo": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
               }
             },
-            "relations": {},
+            "relations": {
+              "images": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "contentId"
+                  ]
+                },
+                "to": {
+                  "model": "ContentImage",
+                  "namespace": "public"
+                }
+              }
+            },
             "storage": {
               "fields": {
+                "address": {
+                  "column": "address"
+                },
                 "areaCode": {
                   "column": "areaCode"
                 },
                 "category": {
                   "column": "category"
                 },
+                "closedDaysEn": {
+                  "column": "closedDaysEn"
+                },
+                "closedDaysKo": {
+                  "column": "closedDaysKo"
+                },
                 "endDate": {
                   "column": "endDate"
+                },
+                "feeEn": {
+                  "column": "feeEn"
+                },
+                "feeKo": {
+                  "column": "feeKo"
+                },
+                "homepageUrl": {
+                  "column": "homepageUrl"
                 },
                 "id": {
                   "column": "id"
                 },
                 "isPrivate": {
                   "column": "isPrivate"
+                },
+                "latitude": {
+                  "column": "latitude"
+                },
+                "longitude": {
+                  "column": "longitude"
+                },
+                "overviewEn": {
+                  "column": "overviewEn"
+                },
+                "overviewKo": {
+                  "column": "overviewKo"
                 },
                 "representativeImageUrl": {
                   "column": "representativeImageUrl"
@@ -149,10 +308,110 @@
                 },
                 "titleKo": {
                   "column": "titleKo"
+                },
+                "usageHoursEn": {
+                  "column": "usageHoursEn"
+                },
+                "usageHoursKo": {
+                  "column": "usageHoursKo"
                 }
               },
               "namespaceId": "public",
               "table": "Content"
+            }
+          },
+          "ContentImage": {
+            "fields": {
+              "contentId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "imageUrl": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "publicNuriType": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "PublicNuriType",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "sortOrder": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "thumbnailUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "content": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "contentId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Content",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "contentId": {
+                  "column": "contentId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "imageUrl": {
+                  "column": "imageUrl"
+                },
+                "publicNuriType": {
+                  "column": "publicNuriType"
+                },
+                "sortOrder": {
+                  "column": "sortOrder"
+                },
+                "thumbnailUrl": {
+                  "column": "thumbnailUrl"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ContentImage"
             }
           },
           "User": {
@@ -224,6 +483,11 @@
                 }
               ],
               "columns": {
+                "address": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "areaCode": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -240,6 +504,16 @@
                     "plane": "storage"
                   }
                 },
+                "closedDaysEn": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "closedDaysKo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "endDate": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -247,6 +521,21 @@
                   "typeParams": {
                     "precision": 3
                   }
+                },
+                "feeEn": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "feeKo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "homepageUrl": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 },
                 "id": {
                   "codecId": "pg/text@1",
@@ -261,6 +550,26 @@
                     "value": false
                   },
                   "nullable": false
+                },
+                "latitude": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "nullable": true
+                },
+                "longitude": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "nullable": true
+                },
+                "overviewEn": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "overviewKo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 },
                 "representativeImageUrl": {
                   "codecId": "pg/text@1",
@@ -289,10 +598,105 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "usageHoursEn": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "usageHoursKo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 }
               },
               "foreignKeys": [],
               "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "ContentImage": {
+              "checks": [
+                {
+                  "expression": "\"publicNuriType\" IN ('Type1', 'Type2', 'Type3', 'Type4', 'Unknown')",
+                  "name": "ContentImage_publicNuriType_check_7cf81c33",
+                  "prefix": "ContentImage_publicNuriType_check"
+                }
+              ],
+              "columns": {
+                "contentId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "imageUrl": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "publicNuriType": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "PublicNuriType",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "sortOrder": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "thumbnailUrl": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "ContentImage_contentId_idx_37b207ad"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "contentId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ContentImage"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Content"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "contentId"
+                  ],
+                  "name": "ContentImage_contentId_idx_37b207ad",
+                  "prefix": "ContentImage_contentId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -344,6 +748,16 @@
                 "Event",
                 "Place"
               ]
+            },
+            "PublicNuriType": {
+              "kind": "valueSet",
+              "values": [
+                "Type1",
+                "Type2",
+                "Type3",
+                "Type4",
+                "Unknown"
+              ]
             }
           }
         },
@@ -351,7 +765,25 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "d5438b161bb08785511be3a7e90a8cf791fa0785aaff2caceb95cedc08a82b64"
+    "storageHash": "85c677e2bef9730f141aef5a0d3f4a350403fb8cc21e60b668ccaf3776eb62aa"
+  },
+  "execution": {
+    "executionHash": "6b6de846b46b900bffe9770626dba2dec0350cf519c77a014ba398f0646059e1",
+    "mutations": {
+      "defaults": [
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "ContentImage",
+            "field": "id",
+            "namespace": "public"
+          }
+        }
+      ]
+    }
   },
   "capabilities": {
     "postgres": {

@@ -1,11 +1,16 @@
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import { toContentDetail } from './events-detail.query.js';
 import {
   kstDateString,
   normalizeEventListLimit,
   toEventListResult,
 } from './events-list.query.js';
 import { EventsRepository } from './events.repository.js';
-import type { EventListResult, ListEventsInput } from './events.types.js';
+import type {
+  ContentDetail,
+  EventListResult,
+  ListEventsInput,
+} from './events.types.js';
 
 @Injectable()
 export class EventsService {
@@ -13,6 +18,22 @@ export class EventsService {
     @Inject(EventsRepository)
     private readonly eventsRepository: EventsRepository,
   ) {}
+
+  async getContent(
+    id: string,
+    now: Date = new Date(),
+  ): Promise<ContentDetail | null> {
+    const trimmed = id.trim();
+    if (trimmed.length === 0) {
+      throw new BadRequestException('Content id is required');
+    }
+
+    const record = await this.eventsRepository.findContentById(trimmed);
+    if (!record) {
+      return null;
+    }
+    return toContentDetail(record, now);
+  }
 
   async listEvents(input: ListEventsInput = {}): Promise<EventListResult> {
     const limit = normalizeEventListLimit(input.limit);

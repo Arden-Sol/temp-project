@@ -1,6 +1,11 @@
 import { Inject } from '@nestjs/common';
 import { Args, Query, Resolver } from '@nestjs/graphql';
-import { EventListArgs, EventListModel } from './events.models.js';
+import {
+  ContentCategoryModel,
+  ContentDetailModel,
+  EventListArgs,
+  EventListModel,
+} from './events.models.js';
 import { EventsService } from './events.service.js';
 
 @Resolver()
@@ -26,6 +31,26 @@ export class EventsResolver {
     return {
       items: [...result.items],
       nextCursor: result.nextCursor,
+    };
+  }
+
+  @Query(() => ContentDetailModel, {
+    nullable: true,
+    description:
+      'Content detail for events and places. Returns ended and private items; null when the id does not exist (404). Empty optional fields stay null.',
+  })
+  async content(
+    @Args('id') id: string,
+  ): Promise<ContentDetailModel | null> {
+    const detail = await this.eventsService.getContent(id);
+    if (!detail) {
+      return null;
+    }
+
+    return {
+      ...detail,
+      category: ContentCategoryModel[detail.category],
+      images: [...detail.images],
     };
   }
 }

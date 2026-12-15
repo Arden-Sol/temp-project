@@ -11,6 +11,15 @@ enum ContentCategory {
   Place
 }
 
+/// 공공누리 유형. 이미지마다 표시한다.
+enum PublicNuriType {
+  Type1
+  Type2
+  Type3
+  Type4
+  Unknown
+}
+
 /// TourAPI에서 수집한 행사·여행지. 목록·상세는 이 테이블만 읽는다.
 model Content {
   id                     String          @id
@@ -25,4 +34,29 @@ model Content {
   startDate              DateTime?
   /// 행사 종료일. 없으면 시작일 하루만 진행 중
   endDate                DateTime?
+  overviewKo             String?
+  overviewEn             String?
+  usageHoursKo           String?
+  usageHoursEn           String?
+  feeKo                  String?
+  feeEn                  String?
+  closedDaysKo           String?
+  closedDaysEn           String?
+  homepageUrl            String?
+  /// 주소는 번역하지 않고 원문 그대로 둔다
+  address                String?
+  latitude               Float?
+  longitude              Float?
+  images                 ContentImage[]
+}
+
+/// 대표·추가 이미지. sortOrder 0이 대표 이미지, 상세에서는 최대 10장.
+model ContentImage {
+  id             String         @id @onCreate(uuid())
+  contentId      String
+  content        Content        @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  imageUrl       String
+  thumbnailUrl   String?
+  publicNuriType PublicNuriType
+  sortOrder      Int
 }

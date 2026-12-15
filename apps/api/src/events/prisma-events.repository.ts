@@ -9,10 +9,82 @@ import {
   toDateOnlyString,
 } from './events-list.query.js';
 import { EventsRepository } from './events.repository.js';
-import type { EventRecord, ListEventsInput } from './events.types.js';
+import type {
+  ContentDetailRecord,
+  ContentImageRecord,
+  EventRecord,
+  ListEventsInput,
+  PublicNuriTypeValue,
+} from './events.types.js';
+
+const PUBLIC_NURI_TYPES = new Set<PublicNuriTypeValue>([
+  'Type1',
+  'Type2',
+  'Type3',
+  'Type4',
+  'Unknown',
+]);
+
+function toPublicNuriType(value: string): PublicNuriTypeValue {
+  if (PUBLIC_NURI_TYPES.has(value as PublicNuriTypeValue)) {
+    return value as PublicNuriTypeValue;
+  }
+  return 'Unknown';
+}
 
 @Injectable()
 export class PrismaEventsRepository extends EventsRepository {
+  async findContentById(id: string): Promise<ContentDetailRecord | null> {
+    const row = await db.orm.public.Content.where((content) =>
+      content.id.eq(id),
+    ).first();
+
+    if (!row) {
+      return null;
+    }
+
+    const imageRows = await db.orm.public.ContentImage.where((image) =>
+      image.contentId.eq(id),
+    )
+      .orderBy([
+        (image) => image.sortOrder.asc(),
+        (image) => image.id.asc(),
+      ])
+      .all();
+
+    const images: ContentImageRecord[] = imageRows.map((image) => ({
+      id: image.id,
+      imageUrl: image.imageUrl,
+      thumbnailUrl: image.thumbnailUrl,
+      publicNuriType: toPublicNuriType(image.publicNuriType),
+      sortOrder: image.sortOrder,
+    }));
+
+    return {
+      id: row.id,
+      category: row.category,
+      titleKo: row.titleKo,
+      titleEn: row.titleEn,
+      areaCode: row.areaCode,
+      isPrivate: row.isPrivate,
+      startDate: row.startDate ? toDateOnlyString(row.startDate) : null,
+      endDate: row.endDate ? toDateOnlyString(row.endDate) : null,
+      overviewKo: row.overviewKo,
+      overviewEn: row.overviewEn,
+      usageHoursKo: row.usageHoursKo,
+      usageHoursEn: row.usageHoursEn,
+      feeKo: row.feeKo,
+      feeEn: row.feeEn,
+      closedDaysKo: row.closedDaysKo,
+      closedDaysEn: row.closedDaysEn,
+      homepageUrl: row.homepageUrl,
+      address: row.address,
+      latitude: row.latitude,
+      longitude: row.longitude,
+      images,
+    };
+  }
+
   async findListableEvents(
     input: ListEventsInput,
   ): Promise<readonly EventRecord[]> {

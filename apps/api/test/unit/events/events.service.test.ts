@@ -1,7 +1,11 @@
+import { BadRequestException } from '@nestjs/common';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { InMemoryEventsRepository } from '../../../src/events/in-memory-events.repository.js';
 import { EventsService } from '../../../src/events/events.service.js';
-import type { EventRecord } from '../../../src/events/events.types.js';
+import type {
+  ContentDetailRecord,
+  EventRecord,
+} from '../../../src/events/events.types.js';
 
 const NOW = new Date('2026-12-15T03:00:00.000Z');
 
@@ -118,5 +122,93 @@ describe('EventsService listEvents', () => {
       periodTo: '2026-12-25',
     });
     expect(byPeriod.items.map((item) => item.id)).toEqual(['seoul', 'busan']);
+  });
+});
+
+function contentDetail(
+  overrides: Partial<ContentDetailRecord> & Pick<ContentDetailRecord, 'id'>,
+): ContentDetailRecord {
+  return {
+    category: 'Event',
+    titleKo: '국문',
+    titleEn: 'English',
+    areaCode: '1',
+    isPrivate: false,
+    startDate: '2026-12-01',
+    endDate: '2026-12-31',
+    overviewKo: '개요',
+    overviewEn: 'Overview',
+    usageHoursKo: null,
+    usageHoursEn: null,
+    feeKo: null,
+    feeEn: null,
+    closedDaysKo: null,
+    closedDaysEn: null,
+    homepageUrl: 'https://example.com',
+    address: '서울시 중구',
+    latitude: 37.5665,
+    longitude: 126.978,
+    images: [
+      {
+        id: 'img-1',
+        imageUrl: 'https://img.example/1.jpg',
+        thumbnailUrl: null,
+        publicNuriType: 'Type1',
+        sortOrder: 0,
+      },
+    ],
+    ...overrides,
+  };
+}
+
+describe('EventsService getContent', () => {
+  let repository: InMemoryEventsRepository;
+  let service: EventsService;
+
+  beforeEach(() => {
+    repository = new InMemoryEventsRepository();
+    service = new EventsService(repository);
+  });
+
+  it('id로 상세를 반환한다', async () => {
+    repository.seedDetails([contentDetail({ id: 'evt-1' })]);
+
+    const result = await service.getContent('evt-1', NOW);
+
+    expect(result).toMatchObject({
+      id: 'evt-1',
+      titleEn: 'English',
+      overviewEn: 'Overview',
+      homepageUrl: 'https://example.com',
+      address: '서울시 중구',
+      isOngoing: true,
+      isPrivate: false,
+    });
+    expect(result?.images).toHaveLength(1);
+  });
+
+  it('없는 id는 null이다', async () => {
+    expect(await service.getContent('missing', NOW)).toBeNull();
+  });
+
+  it('빈 id는 BadRequest다', async () => {
+    await expect(service.getContent('  ', NOW)).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+  });
+
+  it('종료·비공개 콘텐츠도 반환한다', async () => {
+    repository.seedDetails([
+      contentDetail({
+        id: 'ended-private',
+        startDate: '2026-01-01',
+        endDate: '2026-01-02',
+        isPrivate: true,
+      }),
+    ]);
+
+    const result = await service.getContent('ended-private', NOW);
+    expect(result?.isEnded).toBe(true);
+    expect(result?.isPrivate).toBe(true);
   });
 });
