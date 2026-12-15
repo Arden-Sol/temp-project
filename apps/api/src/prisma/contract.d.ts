@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'c07a5cd224fc7b1b2a22bd29e7c94f6b91ad45652f0ea73d18f6515999b4f665'>;
+  StorageHashBase<'d5438b161bb08785511be3a7e90a8cf791fa0785aaff2caceb95cedc08a82b64'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -274,7 +274,18 @@ type DefaultLiteralValue<CodecId extends string, Encoded> = CodecId extends keyo
   : Encoded;
 type ParameterizedOutputTypeFunctions = PgParameterizedOutputTypes;
 
-type FieldTypeOverrides = {};
+type FieldTypeOverrides = {
+  readonly public: {
+    readonly models: {
+      readonly Content: {
+        readonly category: {
+          readonly output: 'Event' | 'Place';
+          readonly input: 'Event' | 'Place';
+        };
+      };
+    };
+  };
+};
 export type FieldOutputTypes = FieldTypesFromDomain<
   ContractBase['domain']['namespaces'],
   CodecTypes,
@@ -291,7 +302,13 @@ export type FieldInputTypes = FieldTypesFromDomain<
   'input',
   ContractBase['storage']['namespaces']
 >;
-type ColumnTypeOverrides = {};
+type ColumnTypeOverrides = {
+  readonly public: {
+    readonly Content: {
+      readonly category: { readonly output: 'Event' | 'Place'; readonly input: 'Event' | 'Place' };
+    };
+  };
+};
 export type StorageColumnTypes = ColumnTypesFromStorage<
   ContractBase['storage'],
   CodecTypes,
@@ -308,6 +325,19 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
+  export type public_Content = {
+    areaCode: FieldOutputTypes['public']['Content']['areaCode'];
+    category: FieldOutputTypes['public']['Content']['category'];
+    endDate: FieldOutputTypes['public']['Content']['endDate'];
+    id: FieldOutputTypes['public']['Content']['id'];
+    isPrivate: FieldOutputTypes['public']['Content']['isPrivate'];
+    representativeImageUrl: FieldOutputTypes['public']['Content']['representativeImageUrl'];
+    sourceContentTypeId: FieldOutputTypes['public']['Content']['sourceContentTypeId'];
+    startDate: FieldOutputTypes['public']['Content']['startDate'];
+    titleEn: FieldOutputTypes['public']['Content']['titleEn'];
+    titleKo: FieldOutputTypes['public']['Content']['titleKo'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_User = {
     email: FieldOutputTypes['public']['User']['email'];
     id: FieldOutputTypes['public']['User']['id'];
@@ -319,6 +349,7 @@ export namespace Models {
 
 export declare const models: {
   public: {
+    Content: Models.public_Content;
     User: Models.public_User;
   };
 };
@@ -341,6 +372,80 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly Content: {
+              columns: {
+                readonly areaCode: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly category: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly endDate: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly isPrivate: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly representativeImageUrl: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly sourceContentTypeId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly startDate: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly titleEn: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly titleKo: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
             readonly User: {
               columns: {
                 readonly email: {
@@ -378,6 +483,12 @@ type ContractBase = Omit<
               foreignKeys: readonly [];
             };
           };
+          readonly valueSet: {
+            readonly ContentCategory: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['Event', 'Place'];
+            };
+          };
         };
       };
     };
@@ -388,12 +499,82 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly Content: { readonly namespace: 'public' & NamespaceId; readonly model: 'Content' };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
   };
   readonly domain: {
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly Content: {
+            readonly fields: {
+              readonly areaCode: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly category: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly endDate: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly isPrivate: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly representativeImageUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sourceContentTypeId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly startDate: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly titleEn: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly titleKo: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'Content';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly areaCode: { readonly column: 'areaCode' };
+                readonly category: { readonly column: 'category' };
+                readonly endDate: { readonly column: 'endDate' };
+                readonly id: { readonly column: 'id' };
+                readonly isPrivate: { readonly column: 'isPrivate' };
+                readonly representativeImageUrl: { readonly column: 'representativeImageUrl' };
+                readonly sourceContentTypeId: { readonly column: 'sourceContentTypeId' };
+                readonly startDate: { readonly column: 'startDate' };
+                readonly titleEn: { readonly column: 'titleEn' };
+                readonly titleKo: { readonly column: 'titleKo' };
+              };
+            };
+          };
           readonly User: {
             readonly fields: {
               readonly email: {
@@ -425,6 +606,21 @@ type ContractBase = Omit<
               };
             };
           };
+        };
+        readonly enum: {
+          readonly ContentCategory: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'Event'; readonly value: 'Event' },
+              { readonly name: 'Place'; readonly value: 'Place' },
+            ];
+          };
+        };
+        readonly enumMemberTypes?: {
+          readonly ContentCategory: readonly [
+            { readonly name: 'Event'; readonly value: 'Event' },
+            { readonly name: 'Place'; readonly value: 'Place' },
+          ];
         };
       };
     };

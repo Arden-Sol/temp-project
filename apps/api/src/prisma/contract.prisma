@@ -5,3 +5,24 @@ model User {
   email    String
   password String
 }
+
+enum ContentCategory {
+  Event
+  Place
+}
+
+/// TourAPI에서 수집한 행사·여행지. 목록·상세는 이 테이블만 읽는다.
+model Content {
+  id                     String          @id
+  category               ContentCategory
+  sourceContentTypeId    Int
+  titleKo                String
+  titleEn                String?
+  areaCode               String
+  representativeImageUrl String?
+  isPrivate              Boolean         @default(false)
+  /// 행사 시작일 (캘린더 날짜). 여행지는 null
+  startDate              DateTime?
+  /// 행사 종료일. 없으면 시작일 하루만 진행 중
+  endDate                DateTime?
+}

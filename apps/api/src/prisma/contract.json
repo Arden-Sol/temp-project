@@ -4,6 +4,10 @@
   "target": "postgres",
   "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
   "roots": {
+    "Content": {
+      "model": "Content",
+      "namespace": "public"
+    },
     "User": {
       "model": "User",
       "namespace": "public"
@@ -12,7 +16,145 @@
   "domain": {
     "namespaces": {
       "public": {
+        "enum": {
+          "ContentCategory": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "Event",
+                "value": "Event"
+              },
+              {
+                "name": "Place",
+                "value": "Place"
+              }
+            ]
+          }
+        },
         "models": {
+          "Content": {
+            "fields": {
+              "areaCode": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "category": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ContentCategory",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "endDate": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "isPrivate": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "representativeImageUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sourceContentTypeId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "startDate": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "titleEn": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "titleKo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "areaCode": {
+                  "column": "areaCode"
+                },
+                "category": {
+                  "column": "category"
+                },
+                "endDate": {
+                  "column": "endDate"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "isPrivate": {
+                  "column": "isPrivate"
+                },
+                "representativeImageUrl": {
+                  "column": "representativeImageUrl"
+                },
+                "sourceContentTypeId": {
+                  "column": "sourceContentTypeId"
+                },
+                "startDate": {
+                  "column": "startDate"
+                },
+                "titleEn": {
+                  "column": "titleEn"
+                },
+                "titleKo": {
+                  "column": "titleKo"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Content"
+            }
+          },
           "User": {
             "fields": {
               "email": {
@@ -73,6 +215,91 @@
       "public": {
         "entries": {
           "table": {
+            "Content": {
+              "checks": [
+                {
+                  "expression": "\"category\" IN ('Event', 'Place')",
+                  "name": "Content_category_check_10c2939d",
+                  "prefix": "Content_category_check"
+                }
+              ],
+              "columns": {
+                "areaCode": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "category": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ContentCategory",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "endDate": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "isPrivate": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "representativeImageUrl": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "sourceContentTypeId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "startDate": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "titleEn": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "titleKo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "User": {
               "columns": {
                 "email": {
@@ -109,13 +336,22 @@
               },
               "uniques": []
             }
+          },
+          "valueSet": {
+            "ContentCategory": {
+              "kind": "valueSet",
+              "values": [
+                "Event",
+                "Place"
+              ]
+            }
           }
         },
         "id": "public",
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "c07a5cd224fc7b1b2a22bd29e7c94f6b91ad45652f0ea73d18f6515999b4f665"
+    "storageHash": "d5438b161bb08785511be3a7e90a8cf791fa0785aaff2caceb95cedc08a82b64"
   },
   "capabilities": {
     "postgres": {

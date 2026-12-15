@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { GraphQLModule } from '@nestjs/graphql';
 import { ApolloDriver, type ApolloDriverConfig } from '@nestjs/apollo';
 import { UsersModule } from './users/users.module.js';
+import { EventsModule } from './events/events.module.js';
 import { HealthResolver } from './health/health.resolver.js';
 
 @Module({
@@ -13,6 +14,7 @@ import { HealthResolver } from './health/health.resolver.js';
       graphiql: { url: '/api/graphql' },
     }),
     UsersModule,
+    EventsModule,
   ],
   providers: [HealthResolver],
 })

@@ -1,0 +1,46 @@
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import {
+  kstDateString,
+  normalizeEventListLimit,
+  toEventListResult,
+} from './events-list.query.js';
+import { EventsRepository } from './events.repository.js';
+import type { EventListResult, ListEventsInput } from './events.types.js';
+
+@Injectable()
+export class EventsService {
+  constructor(
+    @Inject(EventsRepository)
+    private readonly eventsRepository: EventsRepository,
+  ) {}
+
+  async listEvents(input: ListEventsInput = {}): Promise<EventListResult> {
+    const limit = normalizeEventListLimit(input.limit);
+    const todayKst = kstDateString(input.now ?? new Date());
+
+    try {
+      const rows = await this.eventsRepository.findListableEvents({
+        search: input.search,
+        areaCode: input.areaCode,
+        periodFrom: input.periodFrom,
+        periodTo: input.periodTo,
+        cursor: input.cursor,
+        limit,
+        now: input.now,
+      });
+      return toEventListResult(rows, limit, todayKst);
+    } catch (error) {
+      if (error instanceof Error) {
+        if (
+          error.message === 'Invalid event list cursor' ||
+          error.message.startsWith('Invalid period') ||
+          error.message.startsWith('Invalid periodFrom') ||
+          error.message.startsWith('Invalid periodTo')
+        ) {
+          throw new BadRequestException(error.message);
+        }
+      }
+      throw error;
+    }
+  }
+}
