@@ -262,5 +262,9 @@ export function listEventsFromRecords(
 ): EventListResult {
   const limit = normalizeEventListLimit(input.limit);
   const todayKst = kstDateString(input.now ?? new Date());
-  return toEventListResult(findListableEventPage(records, input), limit, todayKst);
+  return toEventListResult(
+    findListableEventPage(records, input),
+    limit,
+    todayKst,
+  );
 }

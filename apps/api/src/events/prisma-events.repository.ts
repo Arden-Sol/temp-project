@@ -76,9 +76,7 @@ export class PrismaEventsRepository extends EventsRepository {
 
     const records: EventRecord[] = rows
       .filter(
-        (
-          row,
-        ): row is typeof row & { titleEn: string; startDate: Date } =>
+        (row): row is typeof row & { titleEn: string; startDate: Date } =>
           row.titleEn != null && row.startDate != null,
       )
       .map((row) => ({

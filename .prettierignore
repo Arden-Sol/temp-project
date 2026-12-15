@@ -1,8 +1,24 @@
+# dependencies & build
 node_modules
 dist
 .next
+out
+build
+coverage
+.turbo
+
+# lockfiles
 pnpm-lock.yaml
+
+# generated
 apps/api/src/prisma/contract.json
 apps/api/src/prisma/contract.d.ts
 apps/api/migrations
 apps/web/src/gql
+apps/web/next-env.d.ts
+
+# vendor agent skills / extensions (do not format)
+**/.agents/skills/**
+**/.claude/skills/**
+**/.cursor/**
+**/.devin/**

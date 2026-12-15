@@ -1,0 +1,20 @@
+/** TourAPI 시·도 코드 → 영문 표기 (고정 대응표) */
+export const AREA_OPTIONS = [
+  { code: '1', name: 'Seoul' },
+  { code: '2', name: 'Incheon' },
+  { code: '3', name: 'Daejeon' },
+  { code: '4', name: 'Daegu' },
+  { code: '5', name: 'Gwangju' },
+  { code: '6', name: 'Busan' },
+  { code: '7', name: 'Ulsan' },
+  { code: '8', name: 'Sejong' },
+  { code: '31', name: 'Gyeonggi' },
+  { code: '32', name: 'Gangwon' },
+  { code: '33', name: 'Chungbuk' },
+  { code: '34', name: 'Chungnam' },
+  { code: '35', name: 'Gyeongbuk' },
+  { code: '36', name: 'Gyeongnam' },
+  { code: '37', name: 'Jeonbuk' },
+  { code: '38', name: 'Jeonnam' },
+  { code: '39', name: 'Jeju' },
+] as const;

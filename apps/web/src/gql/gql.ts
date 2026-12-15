@@ -14,9 +14,11 @@ import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-
  * Learn more about it here: https://the-guild.dev/graphql/codegen/plugins/presets/preset-client#reducing-bundle-size
  */
 type Documents = {
+    "\n  query EventsList(\n    $search: String\n    $areaCode: String\n    $periodFrom: String\n    $periodTo: String\n    $limit: Int\n    $cursor: String\n  ) {\n    events(\n      search: $search\n      areaCode: $areaCode\n      periodFrom: $periodFrom\n      periodTo: $periodTo\n      limit: $limit\n      cursor: $cursor\n    ) {\n      items {\n        id\n        titleEn\n        regionEn\n        representativeImageUrl\n        startDate\n        endDate\n        isOngoing\n      }\n      nextCursor\n    }\n  }\n": typeof types.EventsListDocument,
     "\n  query Health {\n    health\n  }\n": typeof types.HealthDocument,
 };
 const documents: Documents = {
+    "\n  query EventsList(\n    $search: String\n    $areaCode: String\n    $periodFrom: String\n    $periodTo: String\n    $limit: Int\n    $cursor: String\n  ) {\n    events(\n      search: $search\n      areaCode: $areaCode\n      periodFrom: $periodFrom\n      periodTo: $periodTo\n      limit: $limit\n      cursor: $cursor\n    ) {\n      items {\n        id\n        titleEn\n        regionEn\n        representativeImageUrl\n        startDate\n        endDate\n        isOngoing\n      }\n      nextCursor\n    }\n  }\n": types.EventsListDocument,
     "\n  query Health {\n    health\n  }\n": types.HealthDocument,
 };
 
@@ -34,6 +36,10 @@ const documents: Documents = {
  */
 export function graphql(source: string): unknown;
 
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query EventsList(\n    $search: String\n    $areaCode: String\n    $periodFrom: String\n    $periodTo: String\n    $limit: Int\n    $cursor: String\n  ) {\n    events(\n      search: $search\n      areaCode: $areaCode\n      periodFrom: $periodFrom\n      periodTo: $periodTo\n      limit: $limit\n      cursor: $cursor\n    ) {\n      items {\n        id\n        titleEn\n        regionEn\n        representativeImageUrl\n        startDate\n        endDate\n        isOngoing\n      }\n      nextCursor\n    }\n  }\n"): (typeof documents)["\n  query EventsList(\n    $search: String\n    $areaCode: String\n    $periodFrom: String\n    $periodTo: String\n    $limit: Int\n    $cursor: String\n  ) {\n    events(\n      search: $search\n      areaCode: $areaCode\n      periodFrom: $periodFrom\n      periodTo: $periodTo\n      limit: $limit\n      cursor: $cursor\n    ) {\n      items {\n        id\n        titleEn\n        regionEn\n        representativeImageUrl\n        startDate\n        endDate\n        isOngoing\n      }\n      nextCursor\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
