@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { use, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   buildNaverMapUrl,
   fetchContent,
@@ -9,12 +9,11 @@ import {
   type ContentDetail,
 } from '../../lib/content-api';
 import { formatEventPeriod } from '../../lib/format-date';
-import * as detail from '../../styles/detail.css';
-import * as events from '../../styles/events.css';
+import { SiteShell } from '../site-shell';
+import * as styles from './content-detail-page.css';
 
-type ContentDetailPanelProps = {
-  id: string;
-  onCategory?: (category: ContentDetail['category']) => void;
+type ContentDetailPageProps = {
+  params: Promise<{ id: string }>;
 };
 
 type LoadState =
@@ -23,10 +22,16 @@ type LoadState =
   | { status: 'missing' }
   | { status: 'ready'; content: ContentDetail };
 
-export function ContentDetailPanel({ id, onCategory }: ContentDetailPanelProps) {
+export function ContentDetailPage({ params }: ContentDetailPageProps) {
+  const { id } = use(params);
+  const [active, setActive] = useState<'events' | 'places'>('events');
   const [state, setState] = useState<LoadState>({ status: 'loading' });
   const [imageIndex, setImageIndex] = useState(0);
   const [showOriginalOverview, setShowOriginalOverview] = useState(false);
+
+  const onCategory = useCallback((category: ContentDetail['category']) => {
+    setActive(category === 'Place' ? 'places' : 'events');
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -44,7 +49,7 @@ export function ContentDetailPanel({ id, onCategory }: ContentDetailPanelProps) 
           setState({ status: 'missing' });
           return;
         }
-        onCategory?.(content.category);
+        onCategory(content.category);
         setState({ status: 'ready', content });
       } catch {
         if (!cancelled) {
@@ -61,46 +66,44 @@ export function ContentDetailPanel({ id, onCategory }: ContentDetailPanelProps) 
     };
   }, [id, onCategory]);
 
-  if (state.status === 'loading') {
-    return (
-      <div className={`${events.status} ${events.loading}`} role="status">
-        Loading details…
-      </div>
-    );
-  }
-
-  if (state.status === 'error') {
-    return (
-      <div className={`${events.status} ${events.statusError}`} role="alert">
-        {state.message}
-      </div>
-    );
-  }
-
-  if (state.status === 'missing') {
-    return (
-      <section>
-        <div className={events.pageIntro}>
-          <h1 className={events.pageTitle}>Page not found</h1>
-          <p className={events.pageLead}>
-            The page you requested does not exist.
-          </p>
-        </div>
-        <Link href="/" className={detail.backLink}>
-          Back to events
-        </Link>
-      </section>
-    );
-  }
-
   return (
-    <ContentDetailView
-      content={state.content}
-      imageIndex={imageIndex}
-      onImageIndexChange={setImageIndex}
-      showOriginalOverview={showOriginalOverview}
-      onToggleOriginal={() => setShowOriginalOverview((prev) => !prev)}
-    />
+    <SiteShell active={active}>
+      {state.status === 'loading' ? (
+        <div className={`${styles.status} ${styles.loading}`} role="status">
+          Loading details…
+        </div>
+      ) : null}
+
+      {state.status === 'error' ? (
+        <div className={`${styles.status} ${styles.statusError}`} role="alert">
+          {state.message}
+        </div>
+      ) : null}
+
+      {state.status === 'missing' ? (
+        <section>
+          <div className={styles.pageIntro}>
+            <h1 className={styles.pageTitle}>Page not found</h1>
+            <p className={styles.pageLead}>
+              The page you requested does not exist.
+            </p>
+          </div>
+          <Link href="/" className={styles.backLink}>
+            Back to events
+          </Link>
+        </section>
+      ) : null}
+
+      {state.status === 'ready' ? (
+        <ContentDetailView
+          content={state.content}
+          imageIndex={imageIndex}
+          onImageIndexChange={setImageIndex}
+          showOriginalOverview={showOriginalOverview}
+          onToggleOriginal={() => setShowOriginalOverview((prev) => !prev)}
+        />
+      ) : null}
+    </SiteShell>
   );
 }
 
@@ -147,57 +150,57 @@ function ContentDetailView({
 
   return (
     <article>
-      <Link href={backHref} className={detail.backLink}>
+      <Link href={backHref} className={styles.backLink}>
         {backLabel}
       </Link>
 
       {content.isPrivate ? (
-        <div className={detail.privateBanner} role="status">
+        <div className={styles.privateBanner} role="status">
           This information is no longer available.
         </div>
       ) : null}
 
-      <header className={detail.headerBlock}>
-        <div className={detail.metaRow}>
-          <span className={detail.region}>{content.regionEn}</span>
+      <header className={styles.headerBlock}>
+        <div className={styles.metaRow}>
+          <span className={styles.region}>{content.regionEn}</span>
           {content.isOngoing ? (
-            <span className={detail.badge}>Ongoing</span>
+            <span className={styles.badge}>Ongoing</span>
           ) : null}
           {content.isEnded ? (
-            <span className={detail.badgeMuted}>Ended</span>
+            <span className={styles.badgeMuted}>Ended</span>
           ) : null}
         </div>
-        <h1 className={detail.title}>{title}</h1>
+        <h1 className={styles.title}>{title}</h1>
         {content.startDate ? (
-          <p className={detail.period}>
+          <p className={styles.period}>
             {formatEventPeriod(content.startDate, content.endDate)}
           </p>
         ) : null}
       </header>
 
-      <section className={detail.gallery} aria-label="Photos">
-        <div className={detail.galleryStage}>
+      <section className={styles.gallery} aria-label="Photos">
+        <div className={styles.galleryStage}>
           {currentImage ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               className={
                 currentImage.publicNuriType === 'Type3'
-                  ? detail.galleryImageContain
-                  : detail.galleryImage
+                  ? styles.galleryImageContain
+                  : styles.galleryImage
               }
               src={currentImage.imageUrl}
               alt=""
             />
           ) : (
-            <div className={detail.galleryFallback}>No image</div>
+            <div className={styles.galleryFallback}>No image</div>
           )}
         </div>
         {images.length > 0 ? (
-          <div className={detail.galleryControls}>
-            <div className={detail.galleryNav}>
+          <div className={styles.galleryControls}>
+            <div className={styles.galleryNav}>
               <button
                 type="button"
-                className={detail.galleryButton}
+                className={styles.galleryButton}
                 disabled={imageIndex <= 0}
                 onClick={() => onImageIndexChange(imageIndex - 1)}
               >
@@ -205,14 +208,14 @@ function ContentDetailView({
               </button>
               <button
                 type="button"
-                className={detail.galleryButton}
+                className={styles.galleryButton}
                 disabled={imageIndex >= images.length - 1}
                 onClick={() => onImageIndexChange(imageIndex + 1)}
               >
                 Next
               </button>
             </div>
-            <p className={detail.galleryCredit}>
+            <p className={styles.galleryCredit}>
               {imageIndex + 1} / {images.length}
               {' · '}
               Korea Tourism Organization
@@ -222,23 +225,23 @@ function ContentDetailView({
             </p>
           </div>
         ) : (
-          <p className={detail.galleryCredit}>Korea Tourism Organization</p>
+          <p className={styles.galleryCredit}>Korea Tourism Organization</p>
         )}
       </section>
 
       {hasOverview ? (
-        <section className={detail.section}>
-          <h2 className={detail.sectionTitle}>Overview</h2>
-          <p className={detail.prose}>{overviewText}</p>
+        <section className={styles.section}>
+          <h2 className={styles.sectionTitle}>Overview</h2>
+          <p className={styles.prose}>{overviewText}</p>
           {!showOriginalOverview && content.overviewEn?.trim() ? (
-            <div className={detail.translationMeta}>
-              <p className={detail.translationNote}>
+            <div className={styles.translationMeta}>
+              <p className={styles.translationNote}>
                 Machine translated from Korean
               </p>
               {hasOriginalOverview ? (
                 <button
                   type="button"
-                  className={detail.textButton}
+                  className={styles.textButton}
                   onClick={onToggleOriginal}
                 >
                   View original
@@ -247,10 +250,10 @@ function ContentDetailView({
             </div>
           ) : null}
           {showOriginalOverview ? (
-            <div className={detail.translationMeta}>
+            <div className={styles.translationMeta}>
               <button
                 type="button"
-                className={detail.textButton}
+                className={styles.textButton}
                 onClick={onToggleOriginal}
               >
                 View translation
@@ -261,13 +264,13 @@ function ContentDetailView({
       ) : null}
 
       {infoRows.length > 0 ? (
-        <section className={detail.section}>
-          <h2 className={detail.sectionTitle}>Information</h2>
-          <ul className={detail.infoList}>
+        <section className={styles.section}>
+          <h2 className={styles.sectionTitle}>Information</h2>
+          <ul className={styles.infoList}>
             {infoRows.map((row) => (
-              <li key={row.label} className={detail.infoItem}>
-                <span className={detail.infoLabel}>{row.label}</span>
-                <p className={detail.infoValue}>{row.value}</p>
+              <li key={row.label} className={styles.infoItem}>
+                <span className={styles.infoLabel}>{row.label}</span>
+                <p className={styles.infoValue}>{row.value}</p>
               </li>
             ))}
           </ul>
@@ -275,12 +278,12 @@ function ContentDetailView({
       ) : null}
 
       {(content.homepageUrl?.trim() || mapUrl) && (
-        <section className={detail.section}>
-          <h2 className={detail.sectionTitle}>Links</h2>
-          <div className={detail.linkRow}>
+        <section className={styles.section}>
+          <h2 className={styles.sectionTitle}>Links</h2>
+          <div className={styles.linkRow}>
             {content.homepageUrl?.trim() ? (
               <a
-                className={detail.externalLink}
+                className={styles.externalLink}
                 href={content.homepageUrl}
                 target="_blank"
                 rel="noreferrer"
@@ -290,7 +293,7 @@ function ContentDetailView({
             ) : null}
             {mapUrl ? (
               <a
-                className={detail.externalLink}
+                className={styles.externalLink}
                 href={mapUrl}
                 target="_blank"
                 rel="noreferrer"

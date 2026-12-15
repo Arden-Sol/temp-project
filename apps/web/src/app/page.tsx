@@ -1,10 +1,3 @@
-import { SiteShell } from '../components/site-shell';
-import { EventsListPanel } from '../components/events/events-list-panel';
+import { EventsPage } from '../components/events-page';
 
-export default function HomePage() {
-  return (
-    <SiteShell active="events">
-      <EventsListPanel />
-    </SiteShell>
-  );
-}
+export default EventsPage;

@@ -1,5 +1,5 @@
 import { keyframes, style } from '@vanilla-extract/css';
-import { vars } from './theme.css';
+import { vars } from '../../styles/theme.css';
 
 const fadeIn = keyframes({
   from: { opacity: 0 },
@@ -234,4 +234,49 @@ export const linkRow = style({
   flexWrap: 'wrap',
   gap: vars.space.md,
   marginTop: vars.space.md,
+});
+
+const pulse = keyframes({
+  '0%, 100%': { opacity: 0.55 },
+  '50%': { opacity: 1 },
+});
+
+export const pageIntro = style({
+  marginBottom: vars.space.xl,
+});
+
+export const pageTitle = style({
+  margin: 0,
+  fontFamily: vars.font.display,
+  fontSize: 'clamp(2rem, 4vw, 2.75rem)',
+  fontWeight: 650,
+  letterSpacing: '-0.03em',
+  lineHeight: 1.1,
+});
+
+export const pageLead = style({
+  margin: `${vars.space.sm} 0 0`,
+  color: vars.color.inkMuted,
+  maxWidth: '36rem',
+  lineHeight: 1.5,
+});
+
+export const status = style({
+  padding: `${vars.space.xl} ${vars.space.md}`,
+  textAlign: 'center',
+  color: vars.color.inkMuted,
+  border: `1px dashed ${vars.color.line}`,
+  borderRadius: vars.radius.lg,
+  background: 'rgba(255,252,246,0.7)',
+});
+
+export const statusError = style({
+  background: vars.color.dangerSoft,
+  color: vars.color.danger,
+  borderStyle: 'solid',
+  borderColor: 'transparent',
+});
+
+export const loading = style({
+  animation: `${pulse} 1.2s ease infinite`,
 });

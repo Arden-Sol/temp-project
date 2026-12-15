@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { SiteFooter } from './site-footer';
-import { SiteHeader } from './site-header';
-import * as styles from '../styles/layout.css';
+import { SiteFooter } from '../site-footer';
+import { SiteHeader } from '../site-header';
+import * as styles from './site-shell.css';
 
 type SiteShellProps = {
   active: 'events' | 'places';

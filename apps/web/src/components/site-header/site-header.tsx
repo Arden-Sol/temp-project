@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import * as styles from '../styles/layout.css';
+import * as styles from './site-header.css';
 
 type SiteHeaderProps = {
   active: 'events' | 'places';
