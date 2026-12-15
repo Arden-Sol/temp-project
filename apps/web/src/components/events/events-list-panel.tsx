@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { AREA_OPTIONS } from '../../lib/area-codes';
 import {
@@ -242,30 +243,32 @@ export function EventsListPanel() {
           <ul className={styles.list}>
             {items.map((event) => (
               <li key={event.id} className={styles.item}>
-                <div className={styles.media}>
-                  {event.representativeImageUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      className={styles.mediaImage}
-                      src={event.representativeImageUrl}
-                      alt=""
-                    />
-                  ) : (
-                    <div className={styles.mediaFallback}>No image</div>
-                  )}
-                </div>
-                <div className={styles.body}>
-                  <div className={styles.metaRow}>
-                    <span className={styles.region}>{event.regionEn}</span>
-                    {event.isOngoing ? (
-                      <span className={styles.badge}>Ongoing</span>
-                    ) : null}
+                <Link href={`/content/${event.id}`} className={styles.itemLink}>
+                  <div className={styles.media}>
+                    {event.representativeImageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        className={styles.mediaImage}
+                        src={event.representativeImageUrl}
+                        alt=""
+                      />
+                    ) : (
+                      <div className={styles.mediaFallback}>No image</div>
+                    )}
                   </div>
-                  <h2 className={styles.title}>{event.titleEn}</h2>
-                  <p className={styles.period}>
-                    {formatEventPeriod(event.startDate, event.endDate)}
-                  </p>
-                </div>
+                  <div className={styles.body}>
+                    <div className={styles.metaRow}>
+                      <span className={styles.region}>{event.regionEn}</span>
+                      {event.isOngoing ? (
+                        <span className={styles.badge}>Ongoing</span>
+                      ) : null}
+                    </div>
+                    <h2 className={styles.title}>{event.titleEn}</h2>
+                    <p className={styles.period}>
+                      {formatEventPeriod(event.startDate, event.endDate)}
+                    </p>
+                  </div>
+                </Link>
               </li>
             ))}
           </ul>

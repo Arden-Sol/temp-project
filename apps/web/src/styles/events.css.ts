@@ -142,12 +142,16 @@ export const list = style({
 });
 
 export const item = style({
-  display: 'grid',
-  gridTemplateColumns: '1fr',
-  gap: vars.space.md,
   paddingBottom: vars.space.lg,
   borderBottom: `1px solid ${vars.color.line}`,
   animation: `${fadeUp} 380ms ease both`,
+});
+
+export const itemLink = style({
+  display: 'grid',
+  gridTemplateColumns: '1fr',
+  gap: vars.space.md,
+  color: 'inherit',
   '@media': {
     '(min-width: 640px)': {
       gridTemplateColumns: '11rem minmax(0, 1fr)',
@@ -172,7 +176,7 @@ export const mediaImage = style({
   objectFit: 'cover',
   transition: 'transform 320ms ease',
   selectors: {
-    [`${item}:hover &`]: {
+    [`${itemLink}:hover &`]: {
       transform: 'scale(1.03)',
     },
   },
