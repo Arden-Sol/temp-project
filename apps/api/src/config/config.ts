@@ -7,6 +7,7 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().min(1),
   DATABASE_URL: z.string().min(1),
   CORS_ORIGINS: z.string().optional().default(''),
+  API_KEY: z.string().min(1),
 });
 
 const parseEnvironment = () => {
@@ -16,6 +17,7 @@ const parseEnvironment = () => {
       PORT: process.env.PORT,
       DATABASE_URL: process.env.DATABASE_URL,
       CORS_ORIGINS: process.env.CORS_ORIGINS,
+      API_KEY: process.env.API_KEY,
     });
   } catch (error) {
     if (error instanceof z.ZodError) {
