@@ -20,5 +20,6 @@
     "noEmit": true,
     "moduleDetection": "force",
     "resolveJsonModule": true
-  }
+  },
+  "exclude": ["node_modules", "dist", "migrations"]
 }

@@ -58,6 +58,19 @@
                 "value": "Unknown"
               }
             ]
+          },
+          "UserRole": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "Member",
+                "value": "Member"
+              },
+              {
+                "name": "Admin",
+                "value": "Admin"
+              }
+            ]
           }
         },
         "models": {
@@ -423,6 +436,13 @@
                   "kind": "scalar"
                 }
               },
+              "googleId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -437,10 +457,30 @@
                   "kind": "scalar"
                 }
               },
-              "password": {
+              "photoUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "role": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "UserRole",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "tokenVersion": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               }
@@ -451,14 +491,23 @@
                 "email": {
                   "column": "email"
                 },
+                "googleId": {
+                  "column": "googleId"
+                },
                 "id": {
                   "column": "id"
                 },
                 "name": {
                   "column": "name"
                 },
-                "password": {
-                  "column": "password"
+                "photoUrl": {
+                  "column": "photoUrl"
+                },
+                "role": {
+                  "column": "role"
+                },
+                "tokenVersion": {
+                  "column": "tokenVersion"
                 }
               },
               "namespaceId": "public",
@@ -705,8 +754,20 @@
               "uniques": []
             },
             "User": {
+              "checks": [
+                {
+                  "expression": "\"role\" IN ('Member', 'Admin')",
+                  "name": "User_role_check_58a01c05",
+                  "prefix": "User_role_check"
+                }
+              ],
               "columns": {
                 "email": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "googleId": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
@@ -725,9 +786,33 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
-                "password": {
+                "photoUrl": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
+                  "nullable": true
+                },
+                "role": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "Member"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "UserRole",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "tokenVersion": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
                   "nullable": false
                 }
               },
@@ -738,7 +823,13 @@
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "googleId"
+                  ]
+                }
+              ]
             }
           },
           "valueSet": {
@@ -758,6 +849,13 @@
                 "Type4",
                 "Unknown"
               ]
+            },
+            "UserRole": {
+              "kind": "valueSet",
+              "values": [
+                "Member",
+                "Admin"
+              ]
             }
           }
         },
@@ -765,7 +863,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "85c677e2bef9730f141aef5a0d3f4a350403fb8cc21e60b668ccaf3776eb62aa"
+    "storageHash": "5c222a47caf5d7ef095c63013e2365f0b1b939c88892dc7bcb08f9107f9d25f1"
   },
   "execution": {
     "executionHash": "6b6de846b46b900bffe9770626dba2dec0350cf519c77a014ba398f0646059e1",

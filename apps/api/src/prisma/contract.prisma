@@ -1,9 +1,18 @@
 // use prisma-8
+enum UserRole {
+  Member
+  Admin
+}
+
+/// Google 로그인 회원. 이메일 가입은 없다.
 model User {
-  id       Int    @id @default(autoincrement())
-  name     String
-  email    String
-  password String
+  id           Int      @id @default(autoincrement())
+  googleId     String   @unique
+  email        String
+  name         String
+  photoUrl     String?
+  role         UserRole @default(Member)
+  tokenVersion Int      @default(0)
 }
 
 enum ContentCategory {

@@ -8,6 +8,10 @@ const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
   CORS_ORIGINS: z.string().optional().default(''),
   API_KEY: z.string().min(1),
+  GOOGLE_CLIENT_ID: z.string().min(1),
+  GOOGLE_CLIENT_SECRET: z.string().min(1),
+  JWT_SECRET: z.string().min(1),
+  FRONTEND_ORIGIN: z.string().url(),
 });
 
 const parseEnvironment = () => {
@@ -18,6 +22,10 @@ const parseEnvironment = () => {
       DATABASE_URL: process.env.DATABASE_URL,
       CORS_ORIGINS: process.env.CORS_ORIGINS,
       API_KEY: process.env.API_KEY,
+      GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
+      GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
+      JWT_SECRET: process.env.JWT_SECRET,
+      FRONTEND_ORIGIN: process.env.FRONTEND_ORIGIN,
     });
   } catch (error) {
     if (error instanceof z.ZodError) {

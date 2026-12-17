@@ -57,6 +57,7 @@
     "@prisma/orm-target-postgres": "8.0.0-rc.24",
     "@prisma/orm-toolchain": "8.0.0-rc.24",
     "graphql": "^17.1.0",
+    "jose": "^6.3.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
     "temporal-polyfill": "^1.0.9",

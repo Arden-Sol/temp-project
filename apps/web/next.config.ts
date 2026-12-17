@@ -6,6 +6,8 @@ const withVanillaExtract = createVanillaExtractPlugin({
   unstable_turbopack: { mode: 'auto' },
 });
 
+const apiOrigin = process.env.API_ORIGIN ?? 'http://localhost:4000';
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
@@ -15,6 +17,14 @@ const nextConfig: NextConfig = {
   },
   output: 'standalone',
   outputFileTracingRoot: fileURLToPath(new URL('../..', import.meta.url)),
+  async rewrites() {
+    return [
+      {
+        source: '/api/auth/:path*',
+        destination: `${apiOrigin}/api/auth/:path*`,
+      },
+    ];
+  },
 };
 
 export default withVanillaExtract(nextConfig);

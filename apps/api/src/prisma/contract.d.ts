@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'85c677e2bef9730f141aef5a0d3f4a350403fb8cc21e60b668ccaf3776eb62aa'>;
+  StorageHashBase<'5c222a47caf5d7ef095c63013e2365f0b1b939c88892dc7bcb08f9107f9d25f1'>;
 export type ExecutionHash =
   ExecutionHashBase<'6b6de846b46b900bffe9770626dba2dec0350cf519c77a014ba398f0646059e1'>;
 export type ProfileHash =
@@ -290,6 +290,9 @@ type FieldTypeOverrides = {
           readonly input: 'Type1' | 'Type2' | 'Type3' | 'Type4' | 'Unknown';
         };
       };
+      readonly User: {
+        readonly role: { readonly output: 'Member' | 'Admin'; readonly input: 'Member' | 'Admin' };
+      };
     };
   };
 };
@@ -319,6 +322,9 @@ type ColumnTypeOverrides = {
         readonly output: 'Type1' | 'Type2' | 'Type3' | 'Type4' | 'Unknown';
         readonly input: 'Type1' | 'Type2' | 'Type3' | 'Type4' | 'Unknown';
       };
+    };
+    readonly User: {
+      readonly role: { readonly output: 'Member' | 'Admin'; readonly input: 'Member' | 'Admin' };
     };
   };
 };
@@ -376,9 +382,12 @@ export namespace Models {
   };
   export type public_User = {
     email: FieldOutputTypes['public']['User']['email'];
+    googleId: FieldOutputTypes['public']['User']['googleId'];
     id: FieldOutputTypes['public']['User']['id'];
     name: FieldOutputTypes['public']['User']['name'];
-    password: FieldOutputTypes['public']['User']['password'];
+    photoUrl: FieldOutputTypes['public']['User']['photoUrl'];
+    role: FieldOutputTypes['public']['User']['role'];
+    tokenVersion: FieldOutputTypes['public']['User']['tokenVersion'];
     readonly [RelationKeys]?: never;
   };
 }
@@ -627,6 +636,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly googleId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -643,15 +658,35 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly password: {
+                readonly photoUrl: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly role: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'Member'>;
+                  };
+                  readonly many: false;
+                };
+                readonly tokenVersion: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
                   readonly many: false;
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
+              uniques: readonly [{ readonly columns: readonly ['googleId'] }];
               indexes: readonly [];
               foreignKeys: readonly [];
             };
@@ -664,6 +699,10 @@ type ContractBase = Omit<
             readonly PublicNuriType: {
               readonly kind: 'valueSet';
               readonly values: readonly ['Type1', 'Type2', 'Type3', 'Type4', 'Unknown'];
+            };
+            readonly UserRole: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['Member', 'Admin'];
             };
           };
         };
@@ -888,6 +927,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly googleId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -896,9 +939,17 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly password: {
+              readonly photoUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly role: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly tokenVersion: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
             };
             readonly relations: Record<string, never>;
@@ -907,9 +958,12 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly email: { readonly column: 'email' };
+                readonly googleId: { readonly column: 'googleId' };
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
-                readonly password: { readonly column: 'password' };
+                readonly photoUrl: { readonly column: 'photoUrl' };
+                readonly role: { readonly column: 'role' };
+                readonly tokenVersion: { readonly column: 'tokenVersion' };
               };
             };
           };
@@ -932,6 +986,13 @@ type ContractBase = Omit<
               { readonly name: 'Unknown'; readonly value: 'Unknown' },
             ];
           };
+          readonly UserRole: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'Member'; readonly value: 'Member' },
+              { readonly name: 'Admin'; readonly value: 'Admin' },
+            ];
+          };
         };
         readonly enumMemberTypes?: {
           readonly ContentCategory: readonly [
@@ -944,6 +1005,10 @@ type ContractBase = Omit<
             { readonly name: 'Type3'; readonly value: 'Type3' },
             { readonly name: 'Type4'; readonly value: 'Type4' },
             { readonly name: 'Unknown'; readonly value: 'Unknown' },
+          ];
+          readonly UserRole: readonly [
+            { readonly name: 'Member'; readonly value: 'Member' },
+            { readonly name: 'Admin'; readonly value: 'Admin' },
           ];
         };
       };
