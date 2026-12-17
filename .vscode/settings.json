@@ -1,4 +1,4 @@
 {
-  "js/ts.tsdk.path": "apps/api/node_modules/typescript",
+  "js/ts.tsdk.path": "infra/node_modules/typescript",
   "json.schemaDownload.enable": true
 }

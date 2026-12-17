@@ -1,0 +1,7 @@
+encryptionsalt: v1:iZQci1/xeI4=:v1:2sGEZXw8Ao8qx3gy:wY8hrYhBgcP2A1AXv4Yk6bEF2xuGIg==
+config:
+  aws:region: ap-northeast-2
+  nori:imageTag: latest
+  nori:corsOrigins: http://localhost:3000
+  nori:tourApiKey:
+    secure: v1:IUShmgSjRKnZbDzx:ZY0bpfyI/EYaGlRMKBzaGGlrWkQJtCdyEYbw/rx4LeVnHioYpI52wnDd3lwFxBEie38/HgOOU+0TMXgqEZFIYxWD4iVEh3luKnIo48xbzEk=
