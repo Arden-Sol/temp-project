@@ -27,6 +27,19 @@ export function buildNaverMapUrl(content: {
   return null;
 }
 
+/** Prefer English; if it is empty, show the Korean original. */
+export function displayInfoText(
+  english: string | null | undefined,
+  korean: string | null | undefined,
+): string | null {
+  const translated = english?.trim();
+  if (translated) {
+    return translated;
+  }
+  const original = korean?.trim();
+  return original || null;
+}
+
 export function publicNuriLabel(type: ContentImage['publicNuriType']): string {
   switch (type) {
     case 'Type1':

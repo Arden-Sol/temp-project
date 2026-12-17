@@ -94,26 +94,30 @@ export const galleryStage = style({
   minHeight: '14rem',
 });
 
+export const galleryStageOriginal = style({
+  overflow: 'auto',
+  aspectRatio: 'auto',
+  minHeight: 0,
+});
+
 export const galleryImage = style({
   width: '100%',
   height: '100%',
   objectFit: 'cover',
 });
 
-export const galleryImageContain = style({
-  width: '100%',
-  height: '100%',
-  objectFit: 'contain',
-  background: vars.color.bgDeep,
+export const galleryImageOriginal = style({
+  width: 'auto',
+  height: 'auto',
+  maxWidth: 'none',
+  maxHeight: 'none',
 });
 
 export const galleryFallback = style({
   width: '100%',
   height: '100%',
-  display: 'grid',
-  placeItems: 'center',
-  color: vars.color.inkSoft,
-  background: `linear-gradient(145deg, ${vars.color.bgDeep}, ${vars.color.accentSoft})`,
+  objectFit: 'cover',
+  background: vars.color.bgDeep,
 });
 
 export const galleryControls = style({

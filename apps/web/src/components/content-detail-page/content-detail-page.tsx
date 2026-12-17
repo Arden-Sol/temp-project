@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { use, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   buildNaverMapUrl,
+  displayInfoText,
   fetchContent,
   publicNuriLabel,
   type ContentDetail,
@@ -121,8 +122,9 @@ function ContentDetailView({
   showOriginalOverview: boolean;
   onToggleOriginal: () => void;
 }) {
-  const images = content.images;
+  const images = content.images.slice(0, 10);
   const currentImage = images[imageIndex] ?? null;
+  const showOriginalSize = currentImage?.publicNuriType === 'Type3';
   const mapUrl = useMemo(() => buildNaverMapUrl(content), [content]);
   const backHref = content.category === 'Place' ? '/places' : '/';
   const backLabel =
@@ -136,14 +138,20 @@ function ContentDetailView({
   const hasOriginalOverview = Boolean(content.overviewKo?.trim());
 
   const infoRows: { label: string; value: string }[] = [];
-  if (content.usageHoursEn?.trim()) {
-    infoRows.push({ label: 'Hours', value: content.usageHoursEn });
+  const hours = displayInfoText(content.usageHoursEn, content.usageHoursKo);
+  const fees = displayInfoText(content.feeEn, content.feeKo);
+  const closedDays = displayInfoText(
+    content.closedDaysEn,
+    content.closedDaysKo,
+  );
+  if (hours) {
+    infoRows.push({ label: 'Hours', value: hours });
   }
-  if (content.feeEn?.trim()) {
-    infoRows.push({ label: 'Fees', value: content.feeEn });
+  if (fees) {
+    infoRows.push({ label: 'Fees', value: fees });
   }
-  if (content.closedDaysEn?.trim()) {
-    infoRows.push({ label: 'Closed', value: content.closedDaysEn });
+  if (closedDays) {
+    infoRows.push({ label: 'Closed', value: closedDays });
   }
   if (content.address?.trim()) {
     infoRows.push({ label: 'Address', value: content.address });
@@ -180,20 +188,31 @@ function ContentDetailView({
       </header>
 
       <section className={styles.gallery} aria-label="Photos">
-        <div className={styles.galleryStage}>
+        <div
+          className={
+            showOriginalSize
+              ? `${styles.galleryStage} ${styles.galleryStageOriginal}`
+              : styles.galleryStage
+          }
+        >
           {currentImage ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               className={
-                currentImage.publicNuriType === 'Type3'
-                  ? styles.galleryImageContain
+                showOriginalSize
+                  ? styles.galleryImageOriginal
                   : styles.galleryImage
               }
               src={currentImage.imageUrl}
               alt=""
             />
           ) : (
-            <div className={styles.galleryFallback}>No image</div>
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              className={styles.galleryFallback}
+              src="/content-fallback.svg"
+              alt=""
+            />
           )}
         </div>
         {images.length > 0 ? (
