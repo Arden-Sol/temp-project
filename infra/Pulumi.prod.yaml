@@ -1,0 +1,8 @@
+# pulumi config set --secret tourApiKey <TourAPI service key>
+# pulumi config set corsOrigins https://<project>.vercel.app
+config:
+  aws:region: ap-northeast-2
+  aws:defaultTags:
+    tags:
+      Project: nori
+  nori:imageTag: latest

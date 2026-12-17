@@ -3,6 +3,7 @@ import {
   type INestApplication,
   StandardSchemaValidationPipe,
 } from '@nestjs/common';
+import type { Request, Response } from 'express';
 import { NestFactory } from '@nestjs/core';
 import { AllExceptionsFilter } from '#filters';
 import { ERROR_MESSAGE } from '#constants';
@@ -50,6 +51,11 @@ function applyMiddleware(app: INestApplication) {
 
 function applyRoutes(app: INestApplication) {
   app.setGlobalPrefix('api');
+  app
+    .getHttpAdapter()
+    .get('/api/health', (_request: Request, response: Response) => {
+      response.status(200).send('ok');
+    });
 }
 
 function applyErrorHandling(app: INestApplication) {

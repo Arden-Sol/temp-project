@@ -1,8 +1,10 @@
 packages:
   - 'apps/*'
   - 'packages/*'
+  - 'infra'
 allowBuilds:
   '@apollo/protobufjs': true
   '@parcel/watcher': true
   '@swc/core': true
   esbuild: true
+  protobufjs: false

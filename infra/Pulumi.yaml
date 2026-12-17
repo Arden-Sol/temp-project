@@ -1,0 +1,6 @@
+name: nori
+runtime:
+  name: nodejs
+  options:
+    typescript: true
+description: Nori API, Postgres, and the daily collection task on AWS
