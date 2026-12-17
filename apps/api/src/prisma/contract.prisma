@@ -13,6 +13,7 @@ model User {
   photoUrl     String?
   role         UserRole @default(Member)
   tokenVersion Int      @default(0)
+  comments     Comment[]
 }
 
 enum ContentCategory {
@@ -57,6 +58,21 @@ model Content {
   latitude               Float?
   longitude              Float?
   images                 ContentImage[]
+  comments               Comment[]
+}
+
+/// 상세 화면 댓글. 답글은 없다. editedAt이 있으면 수정된 댓글이다.
+model Comment {
+  id        String    @id @onCreate(uuid())
+  contentId String
+  content   Content   @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  body      String
+  createdAt DateTime  @default(now())
+  editedAt  DateTime?
+
+  @@index([contentId, createdAt])
 }
 
 /// 대표·추가 이미지. sortOrder 0이 대표 이미지, 상세에서는 최대 10장.

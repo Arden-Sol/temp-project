@@ -10,6 +10,7 @@ import {
   deleteAccount,
   fetchCurrentUser,
   logout,
+  notifyAuthChanged,
   startGoogleLogin,
   type AuthUser,
 } from '../../lib/auth-api';
@@ -96,6 +97,7 @@ export function SiteHeader({ active }: SiteHeaderProps) {
                       void logout().then(() => {
                         setUser(null);
                         setMenuOpen(false);
+                        notifyAuthChanged();
                       });
                     }}
                   >
@@ -169,6 +171,7 @@ export function SiteHeader({ active }: SiteHeaderProps) {
                     }
                     setUser(null);
                     setConfirmDelete(false);
+                    notifyAuthChanged();
                   });
                 }}
               >

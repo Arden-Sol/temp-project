@@ -13,6 +13,12 @@ export const DELETE_ACCOUNT_CONFIRM =
   'Delete your account? Your comments will be removed and cannot be restored.';
 export const DELETE_ACCOUNT_FAILED =
   'Could not delete your account. Please try again.';
+export const LOGIN_REQUIRED_MESSAGE = 'Please sign in to continue.';
+export const AUTH_CHANGED_EVENT = 'nori:auth-changed';
+
+export function notifyAuthChanged(): void {
+  window.dispatchEvent(new Event(AUTH_CHANGED_EVENT));
+}
 
 export async function fetchCurrentUser(): Promise<AuthUser | null> {
   const response = await fetch('/api/auth/me', {

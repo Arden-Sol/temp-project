@@ -61,7 +61,7 @@ globalStyle('a', {
   textDecoration: 'none',
 });
 
-globalStyle('button, input, select', {
+globalStyle('button, input, select, textarea', {
   font: 'inherit',
 });
 

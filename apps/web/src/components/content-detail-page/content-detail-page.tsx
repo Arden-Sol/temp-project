@@ -9,6 +9,7 @@ import {
   type ContentDetail,
 } from '../../lib/content-api';
 import { formatEventPeriod } from '../../lib/format-date';
+import { ContentComments } from '../content-comments';
 import { SiteShell } from '../site-shell';
 import * as styles from './content-detail-page.css';
 
@@ -304,6 +305,8 @@ function ContentDetailView({
           </div>
         </section>
       )}
+
+      <ContentComments contentId={content.id} isPrivate={content.isPrivate} />
     </article>
   );
 }

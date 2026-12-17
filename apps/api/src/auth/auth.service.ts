@@ -175,7 +175,12 @@ export class AuthService {
     }
 
     try {
-      await db.orm.public.User.where((row) => row.id.eq(user.id)).delete();
+      await db.transaction(async (tx) => {
+        await tx.orm.public.Comment.where((comment) =>
+          comment.userId.eq(user.id),
+        ).deleteAll();
+        await tx.orm.public.User.where((row) => row.id.eq(user.id)).delete();
+      });
       clearAuthCookies(response);
       return 'deleted';
     } catch {
