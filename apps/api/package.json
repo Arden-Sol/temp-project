@@ -41,7 +41,8 @@
     "test:unit": "vitest run test/unit",
     "test:integration": "vitest run test/integration",
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
-    "import:festivals": "node --env-file=./env/.env.development dist/scripts/import-festival-events.js"
+    "import:festivals": "node --env-file=./env/.env.development dist/scripts/import-festival-events.js",
+    "translate:contents": "node --env-file=./env/.env.development dist/scripts/translate-contents.js --mode full"
   },
   "dependencies": {
     "@apollo/server": "^6.0.0",

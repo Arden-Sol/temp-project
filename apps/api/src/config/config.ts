@@ -12,6 +12,7 @@ const envSchema = z.object({
   GOOGLE_CLIENT_SECRET: z.string().min(1),
   JWT_SECRET: z.string().min(1),
   FRONTEND_ORIGIN: z.string().url(),
+  GOOGLE_TRANSLATE_API_KEY: z.string().optional().default(''),
 });
 
 const parseEnvironment = () => {
@@ -26,6 +27,7 @@ const parseEnvironment = () => {
       GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
       JWT_SECRET: process.env.JWT_SECRET,
       FRONTEND_ORIGIN: process.env.FRONTEND_ORIGIN,
+      GOOGLE_TRANSLATE_API_KEY: process.env.GOOGLE_TRANSLATE_API_KEY,
     });
   } catch (error) {
     if (error instanceof z.ZodError) {
