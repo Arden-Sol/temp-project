@@ -1,5 +1,5 @@
 import { Inject } from '@nestjs/common';
-import { Args, Query, Resolver } from '@nestjs/graphql';
+import { Args, Int, Mutation, Query, Resolver } from '@nestjs/graphql';
 import {
   ContentCategoryModel,
   ContentDetailModel,
@@ -52,5 +52,14 @@ export class EventsResolver {
       category: ContentCategoryModel[detail.category],
       images: [...detail.images],
     };
+  }
+
+  @Mutation(() => Int, {
+    nullable: true,
+    description:
+      'Counts one detail view and returns the new view count. Private content is not counted. Null when the id does not exist.',
+  })
+  async recordContentView(@Args('id') id: string): Promise<number | null> {
+    return this.eventsService.recordContentView(id);
   }
 }

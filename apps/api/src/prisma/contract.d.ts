@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'9ff7cbccb97bb576db354802631b20d3807c96523ebd57e4f217e48afa4afc6f'>;
+  StorageHashBase<'af33399691eb355ecb21c1bda48163e4940fdee9c0422552fb8d3e9e6004392a'>;
 export type ExecutionHash =
   ExecutionHashBase<'b0341c55960fd7f63387b1acab0ddaecaf646178868970dc7a0e98dbeb7366e0'>;
 export type ProfileHash =
@@ -378,6 +378,7 @@ export namespace Models {
     titleKo: FieldOutputTypes['public']['Content']['titleKo'];
     usageHoursEn: FieldOutputTypes['public']['Content']['usageHoursEn'];
     usageHoursKo: FieldOutputTypes['public']['Content']['usageHoursKo'];
+    viewCount: FieldOutputTypes['public']['Content']['viewCount'];
     comments: public_Comment[];
     images: public_ContentImage[];
     readonly [RelationKeys]?: 'comments' | 'images';
@@ -661,6 +662,16 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly viewCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
                   readonly many: false;
                 };
               };
@@ -1001,6 +1012,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly viewCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
             };
             readonly relations: {
               readonly comments: {
@@ -1052,6 +1067,7 @@ type ContractBase = Omit<
                 readonly titleKo: { readonly column: 'titleKo' };
                 readonly usageHoursEn: { readonly column: 'usageHoursEn' };
                 readonly usageHoursKo: { readonly column: 'usageHoursKo' };
+                readonly viewCount: { readonly column: 'viewCount' };
               };
             };
           };

@@ -25,6 +25,7 @@ export const ContentDetailDocument = graphql(`
       isOngoing
       isEnded
       isPrivate
+      viewCount
       images {
         id
         imageUrl
@@ -33,5 +34,11 @@ export const ContentDetailDocument = graphql(`
         sortOrder
       }
     }
+  }
+`);
+
+export const RecordContentViewDocument = graphql(`
+  mutation RecordContentView($id: String!) {
+    recordContentView(id: $id)
   }
 `);

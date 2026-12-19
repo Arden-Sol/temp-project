@@ -87,6 +87,7 @@ export function toContentDetail(
     isOngoing,
     isEnded,
     isPrivate: record.isPrivate,
+    viewCount: record.viewCount,
     images: sortContentImages(record.images),
   };
 }

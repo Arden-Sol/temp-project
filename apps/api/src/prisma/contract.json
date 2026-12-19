@@ -355,6 +355,13 @@
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
+              },
+              "viewCount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -456,6 +463,9 @@
                 },
                 "usageHoursKo": {
                   "column": "usageHoursKo"
+                },
+                "viewCount": {
+                  "column": "viewCount"
                 }
               },
               "namespaceId": "public",
@@ -921,6 +931,15 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
+                },
+                "viewCount": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
                 }
               },
               "foreignKeys": [],
@@ -1127,7 +1146,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "9ff7cbccb97bb576db354802631b20d3807c96523ebd57e4f217e48afa4afc6f"
+    "storageHash": "af33399691eb355ecb21c1bda48163e4940fdee9c0422552fb8d3e9e6004392a"
   },
   "execution": {
     "executionHash": "b0341c55960fd7f63387b1acab0ddaecaf646178868970dc7a0e98dbeb7366e0",

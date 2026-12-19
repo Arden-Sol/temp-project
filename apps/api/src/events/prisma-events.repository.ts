@@ -81,8 +81,25 @@ export class PrismaEventsRepository extends EventsRepository {
       address: row.address,
       latitude: row.latitude,
       longitude: row.longitude,
+      viewCount: row.viewCount,
       images,
     };
+  }
+
+  async incrementPublicViewCount(id: string): Promise<number | null> {
+    const plan = db.raw.sql`
+      UPDATE "public"."Content"
+      SET "viewCount" = "viewCount" + 1
+      WHERE "id" = ${id} AND "isPrivate" = false
+      RETURNING "viewCount"
+    `
+      .returnsRow({ viewCount: 'pg/int4@1' })
+      .build();
+
+    for await (const row of db.query(plan)) {
+      return row.viewCount;
+    }
+    return null;
   }
 
   async findListableEvents(

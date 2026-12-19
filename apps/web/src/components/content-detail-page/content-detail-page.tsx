@@ -3,10 +3,12 @@
 import Link from 'next/link';
 import { use, useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  buildNaverMapUrl,
+  buildGoogleMapUrl,
   displayInfoText,
   fetchContent,
+  formatViewCount,
   publicNuriLabel,
+  recordContentView,
   type ContentDetail,
 } from '../../lib/content-api';
 import { formatEventPeriod } from '../../lib/format-date';
@@ -53,6 +55,11 @@ export function ContentDetailPage({ params }: ContentDetailPageProps) {
         }
         onCategory(content.category);
         setState({ status: 'ready', content });
+
+        const viewCount = await recordContentView(id).catch(() => null);
+        if (!cancelled && viewCount != null) {
+          setState({ status: 'ready', content: { ...content, viewCount } });
+        }
       } catch {
         if (!cancelled) {
           setState({
@@ -125,7 +132,7 @@ function ContentDetailView({
   const images = content.images.slice(0, 10);
   const currentImage = images[imageIndex] ?? null;
   const showOriginalSize = currentImage?.publicNuriType === 'Type3';
-  const mapUrl = useMemo(() => buildNaverMapUrl(content), [content]);
+  const mapUrl = useMemo(() => buildGoogleMapUrl(content), [content]);
   const backHref = content.category === 'Place' ? '/places' : '/';
   const backLabel =
     content.category === 'Place' ? 'Back to places' : 'Back to events';
@@ -185,6 +192,7 @@ function ContentDetailView({
             {formatEventPeriod(content.startDate, content.endDate)}
           </p>
         ) : null}
+        <p className={styles.period}>{formatViewCount(content.viewCount)}</p>
       </header>
 
       <section className={styles.gallery} aria-label="Photos">
@@ -318,7 +326,7 @@ function ContentDetailView({
                 target="_blank"
                 rel="noreferrer"
               >
-                Open in Naver Map
+                Open in Google Maps
               </a>
             ) : null}
           </div>

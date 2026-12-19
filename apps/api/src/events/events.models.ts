@@ -119,6 +119,9 @@ export class ContentDetailModel {
   })
   isPrivate!: boolean;
 
+  @Field(() => Int)
+  viewCount!: number;
+
   @Field(() => [ContentImageModel])
   images!: ContentImageModel[];
 }

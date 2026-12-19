@@ -35,6 +35,22 @@ export class EventsService {
     return toContentDetail(record, now);
   }
 
+  /** 상세 화면을 열 때마다 1씩 센다. 비공개는 세지 않고 기존 값을 돌려준다. 없으면 null. */
+  async recordContentView(id: string): Promise<number | null> {
+    const trimmed = id.trim();
+    if (trimmed.length === 0) {
+      throw new BadRequestException('Content id is required');
+    }
+
+    const viewCount =
+      await this.eventsRepository.incrementPublicViewCount(trimmed);
+    if (viewCount != null) {
+      return viewCount;
+    }
+    const record = await this.eventsRepository.findContentById(trimmed);
+    return record ? record.viewCount : null;
+  }
+
   async listEvents(input: ListEventsInput = {}): Promise<EventListResult> {
     const limit = normalizeEventListLimit(input.limit);
     const todayKst = kstDateString(input.now ?? new Date());

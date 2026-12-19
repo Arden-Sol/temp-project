@@ -148,6 +148,7 @@ function contentDetail(
     address: '서울시 중구',
     latitude: 37.5665,
     longitude: 126.978,
+    viewCount: 0,
     images: [
       {
         id: 'img-1',
@@ -210,5 +211,36 @@ describe('EventsService getContent', () => {
     const result = await service.getContent('ended-private', NOW);
     expect(result?.isEnded).toBe(true);
     expect(result?.isPrivate).toBe(true);
+  });
+});
+
+describe('EventsService recordContentView', () => {
+  let repository: InMemoryEventsRepository;
+  let service: EventsService;
+
+  beforeEach(() => {
+    repository = new InMemoryEventsRepository();
+    service = new EventsService(repository);
+  });
+
+  it('열 때마다 조회수가 1씩 는다', async () => {
+    repository.seedDetails([contentDetail({ id: 'evt-1', viewCount: 5 })]);
+
+    expect(await service.recordContentView('evt-1')).toBe(6);
+    expect(await service.recordContentView('evt-1')).toBe(7);
+    expect((await service.getContent('evt-1', NOW))?.viewCount).toBe(7);
+  });
+
+  it('비공개 콘텐츠는 세지 않고 기존 조회수를 돌려준다', async () => {
+    repository.seedDetails([
+      contentDetail({ id: 'private', isPrivate: true, viewCount: 3 }),
+    ]);
+
+    expect(await service.recordContentView('private')).toBe(3);
+    expect((await service.getContent('private', NOW))?.viewCount).toBe(3);
+  });
+
+  it('없는 id는 null이다', async () => {
+    expect(await service.recordContentView('missing')).toBeNull();
   });
 });

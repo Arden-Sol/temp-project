@@ -74,6 +74,7 @@ function loadList(path: string, regions: Map<string, RegionName>): ListRow[] {
         `Unknown legal dong ${row.lDongRegnCd}/${row.lDongSignguCd} for ${row.contentid}`,
       );
     }
+    const startDate = parseTourDate(row.eventstartdate ?? '');
     return {
       id: row.contentid ?? '',
       titleKo: row.title ?? '',
@@ -81,8 +82,10 @@ function loadList(path: string, regions: Map<string, RegionName>): ListRow[] {
       address: joinAddress(row.addr1 ?? '', row.addr2 ?? ''),
       latitude: parseCoordinate(row.mapy ?? ''),
       longitude: parseCoordinate(row.mapx ?? ''),
-      startDate: parseTourDate(row.eventstartdate ?? ''),
-      endDate: parseTourDate(row.eventenddate ?? ''),
+      startDate,
+      endDate: row.eventenddate?.trim()
+        ? parseTourDate(row.eventenddate.trim())
+        : startDate,
       representativeImageUrl: emptyToNull(row.firstimage),
       thumbnailUrl: emptyToNull(row.firstimage2),
       publicNuriType: toPublicNuriType(row.cpyrhtDivCd),

@@ -30,4 +30,15 @@ export class InMemoryEventsRepository extends EventsRepository {
   async findContentById(id: string): Promise<ContentDetailRecord | null> {
     return this.details.find((item) => item.id === id) ?? null;
   }
+
+  async incrementPublicViewCount(id: string): Promise<number | null> {
+    const index = this.details.findIndex((item) => item.id === id);
+    const detail = this.details[index];
+    if (!detail || detail.isPrivate) {
+      return null;
+    }
+    const viewCount = detail.viewCount + 1;
+    this.details[index] = { ...detail, viewCount };
+    return viewCount;
+  }
 }

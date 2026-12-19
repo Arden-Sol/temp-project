@@ -30,6 +30,7 @@ function detail(
     address: null,
     latitude: null,
     longitude: null,
+    viewCount: 0,
     images: [],
     ...overrides,
   };

@@ -47,6 +47,7 @@ export type ContentDetailRecord = {
   readonly address: string | null;
   readonly latitude: number | null;
   readonly longitude: number | null;
+  readonly viewCount: number;
   readonly images: readonly ContentImageRecord[];
 };
 
@@ -81,6 +82,7 @@ export type ContentDetail = {
   readonly isOngoing: boolean;
   readonly isEnded: boolean;
   readonly isPrivate: boolean;
+  readonly viewCount: number;
   readonly images: readonly ContentDetailImage[];
 };
 

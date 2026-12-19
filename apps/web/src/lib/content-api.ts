@@ -1,4 +1,7 @@
-import { ContentDetailDocument } from '../graphql/content.graphql';
+import {
+  ContentDetailDocument,
+  RecordContentViewDocument,
+} from '../graphql/content.graphql';
 import type { ContentDetailQuery } from '../gql/graphql';
 import { graphqlClient } from './graphql';
 
@@ -10,19 +13,28 @@ export async function fetchContent(id: string): Promise<ContentDetail | null> {
   return data.content ?? null;
 }
 
+export async function recordContentView(id: string): Promise<number | null> {
+  const data = await graphqlClient.request(RecordContentViewDocument, { id });
+  return data.recordContentView ?? null;
+}
+
+export function formatViewCount(count: number): string {
+  return `Views ${count.toLocaleString('en-US')}`;
+}
+
 /**
- * Naver Map link. Docs leave address-vs-coords [미정]; prefer coordinates when both exist.
+ * Google Maps link. Coordinates first, then address.
  */
-export function buildNaverMapUrl(content: {
+export function buildGoogleMapUrl(content: {
   address: string | null;
   latitude: number | null;
   longitude: number | null;
 }): string | null {
   if (content.latitude != null && content.longitude != null) {
-    return `https://map.naver.com/v5/?c=${content.longitude},${content.latitude},15,0,0,0,dh`;
+    return `https://www.google.com/maps/search/?api=1&query=${content.latitude},${content.longitude}`;
   }
   if (content.address && content.address.trim().length > 0) {
-    return `https://map.naver.com/v5/search/${encodeURIComponent(content.address.trim())}`;
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(content.address.trim())}`;
   }
   return null;
 }
