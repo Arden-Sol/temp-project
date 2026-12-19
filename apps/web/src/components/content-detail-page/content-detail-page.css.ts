@@ -95,9 +95,8 @@ export const galleryStage = style({
 });
 
 export const galleryStageOriginal = style({
-  overflow: 'auto',
-  aspectRatio: 'auto',
-  minHeight: 0,
+  display: 'grid',
+  placeItems: 'center',
 });
 
 export const galleryImage = style({
@@ -107,10 +106,9 @@ export const galleryImage = style({
 });
 
 export const galleryImageOriginal = style({
-  width: 'auto',
-  height: 'auto',
-  maxWidth: 'none',
-  maxHeight: 'none',
+  width: '100%',
+  height: '100%',
+  objectFit: 'contain',
 });
 
 export const galleryFallback = style({

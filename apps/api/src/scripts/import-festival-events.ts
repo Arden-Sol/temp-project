@@ -149,8 +149,8 @@ async function applyDetails(
   await db.orm.public.Content.where((content) => content.id.eq(contentId)).update({
     overviewKo: emptyToNull(stripHtml(common?.overview ?? '')),
     homepageUrl: extractHomepage(common?.homepage),
-    usageHoursKo: emptyToNull(intro?.playtime),
-    feeKo: emptyToNull(intro?.usetimefestival),
+    usageHoursKo: emptyToNull(stripHtml(intro?.playtime ?? '')),
+    feeKo: emptyToNull(stripHtml(intro?.usetimefestival ?? '')),
   });
 
   const images = imageRows
