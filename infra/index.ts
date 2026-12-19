@@ -96,6 +96,7 @@ export const apiBaseUrl = pulumi.interpolate`https://${distribution.domainName}`
 export const collectionSchedule = schedule.name;
 export const databaseAddress = database.instance.address;
 export const clusterName = api.cluster.name;
+export const apiServiceName = api.service.name;
 export const migrateTaskDefinition = migrateTask.family;
 export const taskSubnetIds = network.publicSubnetIds;
 export const taskSecurityGroupId = network.taskSecurityGroup.id;
