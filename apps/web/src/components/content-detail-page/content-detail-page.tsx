@@ -14,6 +14,7 @@ import {
 import { formatEventPeriod } from '../../lib/format-date';
 import { ContentComments } from '../content-comments';
 import { SiteShell } from '../site-shell';
+import { StatusMessage } from '../status-message';
 import * as styles from './content-detail-page.css';
 
 type ContentDetailPageProps = {
@@ -32,6 +33,7 @@ export function ContentDetailPage({ params }: ContentDetailPageProps) {
   const [state, setState] = useState<LoadState>({ status: 'loading' });
   const [imageIndex, setImageIndex] = useState(0);
   const [showOriginalOverview, setShowOriginalOverview] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   const onCategory = useCallback((category: ContentDetail['category']) => {
     setActive(category === 'Place' ? 'places' : 'events');
@@ -64,7 +66,7 @@ export function ContentDetailPage({ params }: ContentDetailPageProps) {
         if (!cancelled) {
           setState({
             status: 'error',
-            message: 'Something went wrong while loading this page.',
+            message: "Couldn't load this page. Please try again.",
           });
         }
       }
@@ -73,20 +75,21 @@ export function ContentDetailPage({ params }: ContentDetailPageProps) {
     return () => {
       cancelled = true;
     };
-  }, [id, onCategory]);
+  }, [id, onCategory, reloadKey]);
 
   return (
     <SiteShell active={active}>
       {state.status === 'loading' ? (
-        <div className={`${styles.status} ${styles.loading}`} role="status">
-          Loading details…
-        </div>
+        <StatusMessage kind="loading">Loading details…</StatusMessage>
       ) : null}
 
       {state.status === 'error' ? (
-        <div className={`${styles.status} ${styles.statusError}`} role="alert">
+        <StatusMessage
+          kind="error"
+          onRetry={() => setReloadKey((key) => key + 1)}
+        >
           {state.message}
-        </div>
+        </StatusMessage>
       ) : null}
 
       {state.status === 'missing' ? (

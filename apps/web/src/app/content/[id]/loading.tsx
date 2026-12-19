@@ -1,12 +1,10 @@
 import { SiteShell } from '../../../components/site-shell';
-import * as styles from '../../../components/content-detail-page/content-detail-page.css';
+import { StatusMessage } from '../../../components/status-message';
 
 export default function Loading() {
   return (
     <SiteShell active="events">
-      <div className={`${styles.status} ${styles.loading}`} role="status">
-        Loading details…
-      </div>
+      <StatusMessage kind="loading">Loading details…</StatusMessage>
     </SiteShell>
   );
 }

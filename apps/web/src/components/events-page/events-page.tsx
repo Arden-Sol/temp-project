@@ -11,6 +11,7 @@ import {
 } from '../../lib/events-api';
 import { formatEventPeriod } from '../../lib/format-date';
 import { SiteShell } from '../site-shell';
+import { StatusMessage } from '../status-message';
 import * as styles from './events-page.css';
 
 const PAGE_SIZE = 10;
@@ -54,7 +55,7 @@ export function EventsPage() {
         setItems(sortEventItems(result.items, nextSort));
         setNextCursor(result.nextCursor);
       } catch {
-        setError('Something went wrong while loading events.');
+        setError("Couldn't load events. Please try again.");
         setItems([]);
         setNextCursor(null);
       } finally {
@@ -103,7 +104,7 @@ export function EventsPage() {
       setItems((prev) => sortEventItems([...prev, ...result.items], sort));
       setNextCursor(result.nextCursor);
     } catch {
-      setError('Could not load more events.');
+      setError("Couldn't load more events. Please try again.");
     } finally {
       setIsLoadingMore(false);
     }
@@ -226,30 +227,26 @@ export function EventsPage() {
         </form>
 
         {isLoading ? (
-          <div className={`${styles.status} ${styles.loading}`} role="status">
-            Loading events…
-          </div>
+          <StatusMessage kind="loading">Loading events…</StatusMessage>
         ) : error && items.length === 0 ? (
-          <div
-            className={`${styles.status} ${styles.statusError}`}
-            role="alert"
+          <StatusMessage
+            kind="error"
+            onRetry={() => void loadFirstPage(applied, sort)}
           >
             {error}
-          </div>
+          </StatusMessage>
         ) : items.length === 0 ? (
-          <div className={styles.status} role="status">
-            No events match your search.
-          </div>
+          <StatusMessage kind="empty">No events match your search.</StatusMessage>
         ) : (
           <>
             {error ? (
-              <div
-                className={`${styles.status} ${styles.statusError}`}
-                role="alert"
+              <StatusMessage
+                kind="error"
+                onRetry={() => void loadMore()}
                 style={{ marginBottom: '1rem' }}
               >
                 {error}
-              </div>
+              </StatusMessage>
             ) : null}
             <ul className={styles.list}>
               {items.map((event) => (

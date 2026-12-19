@@ -19,6 +19,7 @@ import {
   type CommentItem,
 } from '../../lib/comment-api';
 import { formatCommentTime } from '../../lib/format-date';
+import { StatusMessage } from '../status-message';
 import * as styles from './content-comments.css';
 
 const COPY = {
@@ -34,7 +35,7 @@ const COPY = {
   loadingMore: 'Loading…',
   loading: 'Loading comments…',
   empty: 'No comments yet.',
-  loadFailed: 'Could not load comments. Please try again.',
+  loadFailed: "Couldn't load comments. Please try again.",
   postFailed: 'Could not post your comment. Please try again.',
   saveFailed: 'Could not save your comment. Please try again.',
   deleteFailed: 'Could not delete this comment. Please try again.',
@@ -368,19 +369,17 @@ export function ContentComments({
       ) : null}
 
       {list.status === 'loading' ? (
-        <div className={`${styles.status} ${styles.loading}`} role="status">
-          {COPY.loading}
-        </div>
+        <StatusMessage kind="loading">{COPY.loading}</StatusMessage>
       ) : null}
 
       {list.status === 'error' ? (
-        <div className={`${styles.status} ${styles.statusError}`} role="alert">
+        <StatusMessage kind="error" onRetry={() => void reload()}>
           {COPY.loadFailed}
-        </div>
+        </StatusMessage>
       ) : null}
 
       {list.status === 'ready' && list.items.length === 0 ? (
-        <div className={styles.status}>{COPY.empty}</div>
+        <StatusMessage kind="empty">{COPY.empty}</StatusMessage>
       ) : null}
 
       {list.status === 'ready' && list.items.length > 0 ? (

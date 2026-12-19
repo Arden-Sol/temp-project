@@ -6,11 +6,6 @@ const fadeUp = keyframes({
   to: { opacity: 1, transform: 'translateY(0)' },
 });
 
-const pulse = keyframes({
-  '0%, 100%': { opacity: 0.55 },
-  '50%': { opacity: 1 },
-});
-
 export const pageIntro = style({
   marginBottom: vars.space.xl,
 });
@@ -153,7 +148,7 @@ export const itemLink = style({
   gap: vars.space.md,
   color: 'inherit',
   '@media': {
-    '(min-width: 640px)': {
+    '(min-width: 720px)': {
       gridTemplateColumns: '11rem minmax(0, 1fr)',
       gap: vars.space.lg,
       alignItems: 'stretch',
@@ -236,26 +231,6 @@ export const period = style({
   margin: 0,
   color: vars.color.inkMuted,
   fontSize: '0.95rem',
-});
-
-export const status = style({
-  padding: `${vars.space.xl} ${vars.space.md}`,
-  textAlign: 'center',
-  color: vars.color.inkMuted,
-  border: `1px dashed ${vars.color.line}`,
-  borderRadius: vars.radius.lg,
-  background: 'rgba(255,252,246,0.7)',
-});
-
-export const statusError = style({
-  background: vars.color.dangerSoft,
-  color: vars.color.danger,
-  borderStyle: 'solid',
-  borderColor: 'transparent',
-});
-
-export const loading = style({
-  animation: `${pulse} 1.2s ease infinite`,
 });
 
 export const loadMoreWrap = style({
