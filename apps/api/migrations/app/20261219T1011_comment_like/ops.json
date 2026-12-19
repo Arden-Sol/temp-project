@@ -1,0 +1,251 @@
+[
+  {
+    "id": "table.CommentLike",
+    "label": "Create table \"CommentLike\"",
+    "summary": "Creates table \"CommentLike\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "CommentLike"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"CommentLike\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CommentLike\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"CommentLike\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"CommentLike\"",
+        "sql": "CREATE TABLE \"public\".\"CommentLike\" (\n  \"commentId\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"userId\" int4 NOT NULL,\n  PRIMARY KEY (\"commentId\", \"userId\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"CommentLike\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"CommentLike\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"CommentLike\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.CommentLike.CommentLike_commentId_idx_b5a4f615",
+    "label": "Create index \"CommentLike_commentId_idx_b5a4f615\" on \"CommentLike\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "CommentLike_commentId_idx_b5a4f615",
+        "table": "CommentLike"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CommentLike_commentId_idx_b5a4f615\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CommentLike_commentId_idx_b5a4f615\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CommentLike_commentId_idx_b5a4f615\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CommentLike_commentId_idx_b5a4f615\"",
+        "sql": "CREATE INDEX \"CommentLike_commentId_idx_b5a4f615\" ON \"public\".\"CommentLike\" (\"commentId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CommentLike_commentId_idx_b5a4f615\" exists on \"CommentLike\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"CommentLike_commentId_idx_b5a4f615\"",
+          "i",
+          "I",
+          "\"public\".\"CommentLike\"",
+          "btree",
+          "[\"commentId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CommentLike.CommentLike_userId_idx_a489d58a",
+    "label": "Create index \"CommentLike_userId_idx_a489d58a\" on \"CommentLike\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "CommentLike_userId_idx_a489d58a",
+        "table": "CommentLike"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CommentLike_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CommentLike_userId_idx_a489d58a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CommentLike_userId_idx_a489d58a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CommentLike_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"CommentLike_userId_idx_a489d58a\" ON \"public\".\"CommentLike\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CommentLike_userId_idx_a489d58a\" exists on \"CommentLike\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"CommentLike_userId_idx_a489d58a\"",
+          "i",
+          "I",
+          "\"public\".\"CommentLike\"",
+          "btree",
+          "[\"userId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.CommentLike.CommentLike_commentId_fkey",
+    "label": "Add foreign key \"CommentLike_commentId_fkey\" on \"CommentLike\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "CommentLike_commentId_fkey",
+        "table": "CommentLike"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"CommentLike_commentId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CommentLike_commentId_fkey",
+          "public",
+          "\"public\".\"CommentLike\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"CommentLike_commentId_fkey\" on \"CommentLike\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"CommentLike_commentId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"CommentLike\"\nADD CONSTRAINT \"CommentLike_commentId_fkey\"\nFOREIGN KEY (\"commentId\")\nREFERENCES \"public\".\"Comment\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"CommentLike_commentId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "CommentLike_commentId_fkey",
+          "public",
+          "\"public\".\"CommentLike\"",
+          "f",
+          "[\"commentId\"]",
+          "\"public\".\"Comment\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.CommentLike.CommentLike_userId_fkey",
+    "label": "Add foreign key \"CommentLike_userId_fkey\" on \"CommentLike\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "CommentLike_userId_fkey",
+        "table": "CommentLike"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"CommentLike_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CommentLike_userId_fkey",
+          "public",
+          "\"public\".\"CommentLike\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"CommentLike_userId_fkey\" on \"CommentLike\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"CommentLike_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"CommentLike\"\nADD CONSTRAINT \"CommentLike_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"CommentLike_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "CommentLike_userId_fkey",
+          "public",
+          "\"public\".\"CommentLike\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

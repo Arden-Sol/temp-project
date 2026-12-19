@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'af33399691eb355ecb21c1bda48163e4940fdee9c0422552fb8d3e9e6004392a'>;
+  StorageHashBase<'2fb3140777db0b6cf17531c06ff1f4975e51e346ca1b68d07927618d2bbf8557'>;
 export type ExecutionHash =
   ExecutionHashBase<'b0341c55960fd7f63387b1acab0ddaecaf646178868970dc7a0e98dbeb7366e0'>;
 export type ProfileHash =
@@ -352,8 +352,17 @@ export namespace Models {
     id: FieldOutputTypes['public']['Comment']['id'];
     userId: FieldOutputTypes['public']['Comment']['userId'];
     content: public_Content;
+    likes: public_CommentLike[];
     user: public_User;
-    readonly [RelationKeys]?: 'content' | 'user';
+    readonly [RelationKeys]?: 'content' | 'likes' | 'user';
+  };
+  export type public_CommentLike = {
+    commentId: FieldOutputTypes['public']['CommentLike']['commentId'];
+    createdAt: FieldOutputTypes['public']['CommentLike']['createdAt'];
+    userId: FieldOutputTypes['public']['CommentLike']['userId'];
+    comment: public_Comment;
+    user: public_User;
+    readonly [RelationKeys]?: 'comment' | 'user';
   };
   export type public_Content = {
     address: FieldOutputTypes['public']['Content']['address'];
@@ -401,14 +410,16 @@ export namespace Models {
     photoUrl: FieldOutputTypes['public']['User']['photoUrl'];
     role: FieldOutputTypes['public']['User']['role'];
     tokenVersion: FieldOutputTypes['public']['User']['tokenVersion'];
+    commentLikes: public_CommentLike[];
     comments: public_Comment[];
-    readonly [RelationKeys]?: 'comments';
+    readonly [RelationKeys]?: 'commentLikes' | 'comments';
   };
 }
 
 export declare const models: {
   public: {
     Comment: Models.public_Comment;
+    CommentLike: Models.public_CommentLike;
     Content: Models.public_Content;
     ContentImage: Models.public_ContentImage;
     User: Models.public_User;
@@ -514,6 +525,72 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Comment';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly CommentLike: {
+              columns: {
+                readonly commentId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['commentId', 'userId'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'CommentLike_commentId_idx_b5a4f615';
+                  readonly prefix: 'CommentLike_commentId_idx';
+                  readonly columns: readonly ['commentId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'CommentLike_userId_idx_a489d58a';
+                  readonly prefix: 'CommentLike_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'CommentLike';
+                    readonly columns: readonly ['commentId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Comment';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'CommentLike';
                     readonly columns: readonly ['userId'];
                   };
                   readonly target: {
@@ -832,6 +909,10 @@ type ContractBase = Omit<
   readonly targetFamily: 'sql';
   readonly roots: {
     readonly Comment: { readonly namespace: 'public' & NamespaceId; readonly model: 'Comment' };
+    readonly CommentLike: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'CommentLike';
+    };
     readonly Content: { readonly namespace: 'public' & NamespaceId; readonly model: 'Content' };
     readonly ContentImage: {
       readonly namespace: 'public' & NamespaceId;
@@ -891,6 +972,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly likes: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'CommentLike';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['commentId'];
+                };
+              };
               readonly user: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
                 readonly cardinality: 'N:1';
@@ -910,6 +1002,58 @@ type ContractBase = Omit<
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly editedAt: { readonly column: 'editedAt' };
                 readonly id: { readonly column: 'id' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly CommentLike: {
+            readonly fields: {
+              readonly commentId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly comment: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Comment';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['commentId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'CommentLike';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly commentId: { readonly column: 'commentId' };
+                readonly createdAt: { readonly column: 'createdAt' };
                 readonly userId: { readonly column: 'userId' };
               };
             };
@@ -1157,6 +1301,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly commentLikes: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'CommentLike';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
               readonly comments: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;

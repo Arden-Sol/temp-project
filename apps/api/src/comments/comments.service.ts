@@ -4,6 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { and } from '@prisma/orm-postgres/orm-client';
 import { db } from '#prisma/db.js';
 import type { AuthUser } from '../auth/auth.service.js';
 import { normalizeCommentBody } from './comment-body.js';
@@ -26,7 +27,21 @@ export type CommentItem = {
   readonly createdAt: string;
   readonly editedAt: string | null;
   readonly author: CommentAuthor;
+  readonly likeCount: number;
+  readonly likedByMe: boolean;
 };
+
+export type CommentLikeResult = {
+  readonly likeCount: number;
+  readonly likedByMe: boolean;
+};
+
+type LikeSummary = {
+  readonly count: number;
+  readonly likedByMe: boolean;
+};
+
+const NO_LIKES: LikeSummary = { count: 0, likedByMe: false };
 
 export type CommentListResult = {
   readonly items: CommentItem[];
@@ -52,6 +67,7 @@ export class CommentsService {
   async list(
     contentId: string,
     cursorValue: string | undefined,
+    viewerId: number | null = null,
   ): Promise<CommentListResult> {
     await this.requireContent(contentId);
 
@@ -77,9 +93,13 @@ export class CommentsService {
     const hasMore = rows.length > COMMENT_PAGE_SIZE;
     const page = hasMore ? rows.slice(0, COMMENT_PAGE_SIZE) : rows;
     const last = page.at(-1);
+    const likes = await this.likeSummaries(
+      page.map((row) => row.id),
+      viewerId,
+    );
 
     return {
-      items: page.map((row) => this.toItem(row)),
+      items: page.map((row) => this.toItem(row, likes.get(row.id))),
       nextCursor:
         hasMore && last
           ? encodeCommentCursor({ createdAt: last.createdAt, id: last.id })
@@ -135,7 +155,7 @@ export class CommentsService {
     }
 
     if (body === comment.body) {
-      return this.loadItem(comment.id);
+      return this.loadItem(comment.id, user.id);
     }
 
     await db.orm.public.Comment.where((row) => row.id.eq(comment.id)).update({
@@ -143,7 +163,44 @@ export class CommentsService {
       editedAt: new Date(),
     });
 
-    return this.loadItem(comment.id);
+    return this.loadItem(comment.id, user.id);
+  }
+
+  /** 좋아요를 누르거나, 이미 눌렀으면 취소한다. 자기 댓글과 비공개 콘텐츠는 막는다. */
+  async toggleLike(
+    commentId: string,
+    user: AuthUser,
+  ): Promise<CommentLikeResult> {
+    const comment = await this.requireComment(commentId);
+    const content = await this.requireContent(comment.contentId);
+    if (content.isPrivate) {
+      throw new ForbiddenException(
+        '비공개 콘텐츠의 댓글에는 좋아요를 누를 수 없습니다.',
+      );
+    }
+    if (comment.userId === user.id) {
+      throw new ForbiddenException('자기 댓글에는 좋아요를 누를 수 없습니다.');
+    }
+
+    const existing = await db.orm.public.CommentLike.where((like) =>
+      and(like.commentId.eq(comment.id), like.userId.eq(user.id)),
+    ).first();
+
+    if (existing) {
+      await db.orm.public.CommentLike.where((like) =>
+        and(like.commentId.eq(comment.id), like.userId.eq(user.id)),
+      ).delete();
+    } else {
+      await db.orm.public.CommentLike.create({
+        commentId: comment.id,
+        userId: user.id,
+      });
+    }
+
+    const summary =
+      (await this.likeSummaries([comment.id], user.id)).get(comment.id) ??
+      NO_LIKES;
+    return { likeCount: summary.count, likedByMe: summary.likedByMe };
   }
 
   async remove(commentId: string, user: AuthUser): Promise<void> {
@@ -186,7 +243,33 @@ export class CommentsService {
     }
   }
 
-  private async loadItem(commentId: string): Promise<CommentItem> {
+  private async likeSummaries(
+    commentIds: readonly string[],
+    viewerId: number | null,
+  ): Promise<Map<string, LikeSummary>> {
+    const summaries = new Map<string, LikeSummary>();
+    if (commentIds.length === 0) {
+      return summaries;
+    }
+
+    const likes = await db.orm.public.CommentLike.where((like) =>
+      like.commentId.in([...commentIds]),
+    ).all();
+
+    for (const like of likes) {
+      const current = summaries.get(like.commentId) ?? NO_LIKES;
+      summaries.set(like.commentId, {
+        count: current.count + 1,
+        likedByMe: current.likedByMe || like.userId === viewerId,
+      });
+    }
+    return summaries;
+  }
+
+  private async loadItem(
+    commentId: string,
+    viewerId: number,
+  ): Promise<CommentItem> {
     const row = (await db.orm.public.Comment.where((comment) =>
       comment.id.eq(commentId),
     )
@@ -197,10 +280,11 @@ export class CommentsService {
       throw new NotFoundException('댓글을 찾을 수 없습니다.');
     }
 
-    return this.toItem(row);
+    const likes = await this.likeSummaries([row.id], viewerId);
+    return this.toItem(row, likes.get(row.id));
   }
 
-  private toItem(row: CommentRow): CommentItem {
+  private toItem(row: CommentRow, likes: LikeSummary = NO_LIKES): CommentItem {
     return {
       id: row.id,
       body: row.body,
@@ -211,6 +295,8 @@ export class CommentsService {
         name: row.user.name,
         photoUrl: row.user.photoUrl,
       },
+      likeCount: likes.count,
+      likedByMe: likes.likedByMe,
     };
   }
 }

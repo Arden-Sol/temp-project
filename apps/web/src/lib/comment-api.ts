@@ -12,16 +12,19 @@ export type CommentItem = {
   createdAt: string;
   editedAt: string | null;
   author: CommentAuthor;
+  likeCount: number;
+  likedByMe: boolean;
+};
+
+export type CommentLikeResult = {
+  likeCount: number;
+  likedByMe: boolean;
 };
 
 export type CommentListResult = {
   items: CommentItem[];
   nextCursor: string | null;
 };
-
-const graphqlUrl =
-  process.env.NEXT_PUBLIC_GRAPHQL_URL ?? 'http://localhost:4000/api/graphql';
-const apiOrigin = graphqlUrl.replace(/\/api\/graphql\/?$/, '');
 
 export function commentLength(body: string): number {
   return [...body].length;
@@ -37,10 +40,10 @@ export async function fetchComments(
   }
   const query = params.toString();
   const response = await fetch(
-    `${apiOrigin}/api/contents/${encodeURIComponent(contentId)}/comments${
+    `/api/contents/${encodeURIComponent(contentId)}/comments${
       query ? `?${query}` : ''
     }`,
-    { cache: 'no-store' },
+    { cache: 'no-store', credentials: 'include' },
   );
   if (!response.ok) {
     throw new Error('comment-list-failed');
@@ -83,6 +86,22 @@ export async function updateComment(
   }
   const data = (await response.json()) as { comment: CommentItem };
   return data.comment;
+}
+
+export async function toggleCommentLike(
+  commentId: string,
+): Promise<CommentLikeResult> {
+  const response = await fetch(
+    `/api/comments/${encodeURIComponent(commentId)}/like`,
+    {
+      method: 'POST',
+      credentials: 'include',
+    },
+  );
+  if (!response.ok) {
+    throw new Error(`comment-like-${response.status}`);
+  }
+  return (await response.json()) as CommentLikeResult;
 }
 
 export async function deleteComment(commentId: string): Promise<void> {

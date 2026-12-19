@@ -27,9 +27,26 @@ export class CommentsController {
   async list(
     @Param('contentId') contentId: string,
     @Query('cursor') cursor: string | undefined,
+    @Req() request: Request,
     @Res() response: Response,
   ) {
-    const result = await this.commentsService.list(contentId, cursor);
+    const viewer = await this.authService.resolveUser(request, response);
+    const result = await this.commentsService.list(
+      contentId,
+      cursor,
+      viewer?.id ?? null,
+    );
+    return response.status(200).json(result);
+  }
+
+  @Post('comments/:id/like')
+  async toggleLike(
+    @Param('id') id: string,
+    @Req() request: Request,
+    @Res() response: Response,
+  ) {
+    const user = await this.requireUser(request, response);
+    const result = await this.commentsService.toggleLike(id, user);
     return response.status(200).json(result);
   }
 

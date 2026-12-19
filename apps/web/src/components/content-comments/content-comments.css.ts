@@ -197,6 +197,24 @@ export const itemActions = style({
   marginTop: vars.space.sm,
 });
 
+export const likeButton = style({
+  border: 'none',
+  background: 'transparent',
+  color: vars.color.inkMuted,
+  cursor: 'pointer',
+  fontWeight: 600,
+  padding: 0,
+  selectors: {
+    '&:disabled': {
+      cursor: 'default',
+    },
+  },
+});
+
+export const likeButtonActive = style({
+  color: vars.color.accent,
+});
+
 export const loadMoreWrap = style({
   display: 'flex',
   justifyContent: 'center',

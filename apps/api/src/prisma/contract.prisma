@@ -14,6 +14,7 @@ model User {
   role         UserRole @default(Member)
   tokenVersion Int      @default(0)
   comments     Comment[]
+  commentLikes CommentLike[]
 }
 
 enum ContentCategory {
@@ -73,8 +74,20 @@ model Comment {
   body      String
   createdAt DateTime  @default(now())
   editedAt  DateTime?
+  likes     CommentLike[]
 
   @@index([contentId, createdAt])
+}
+
+/// 댓글 좋아요. 회원 한 명이 한 댓글에 한 번만 누른다.
+model CommentLike {
+  commentId String
+  comment   Comment  @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([commentId, userId])
 }
 
 /// 대표·추가 이미지. sortOrder 0이 대표 이미지, 상세에서는 최대 10장.

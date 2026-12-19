@@ -14,6 +14,7 @@ import {
   createComment,
   deleteComment,
   fetchComments,
+  toggleCommentLike,
   updateComment,
   type CommentItem,
 } from '../../lib/comment-api';
@@ -37,6 +38,7 @@ const COPY = {
   postFailed: 'Could not post your comment. Please try again.',
   saveFailed: 'Could not save your comment. Please try again.',
   deleteFailed: 'Could not delete this comment. Please try again.',
+  likeFailed: 'Could not update the like. Please try again.',
   emptyBody: 'Please write a comment.',
   tooLong: 'Comments can be up to 500 characters.',
 } as const;
@@ -81,6 +83,7 @@ export function ContentComments({
   const [posting, setPosting] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [likingId, setLikingId] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -246,6 +249,33 @@ export function ContentComments({
     }
   }
 
+  async function onToggleLike(commentId: string) {
+    setActionError(null);
+    setLikingId(commentId);
+    try {
+      const result = await toggleCommentLike(commentId);
+      setList((current) => {
+        if (current.status !== 'ready') {
+          return current;
+        }
+        return {
+          ...current,
+          items: current.items.map((item) =>
+            item.id === commentId ? { ...item, ...result } : item,
+          ),
+        };
+      });
+    } catch (error) {
+      if (error instanceof Error && error.message.endsWith('-401')) {
+        requireLogin();
+      } else {
+        setActionError(COPY.likeFailed);
+      }
+    } finally {
+      setLikingId(null);
+    }
+  }
+
   async function onLoadMore() {
     if (list.status !== 'ready' || !list.nextCursor || loadingMore) {
       return;
@@ -362,6 +392,7 @@ export function ContentComments({
               const canDelete =
                 writable && (isOwner || user?.role === 'Admin');
               const isEditing = editingId === comment.id;
+              const canLike = writable && user != null && !isOwner;
 
               return (
                 <li key={comment.id} className={styles.item}>
@@ -423,8 +454,22 @@ export function ContentComments({
                     ) : (
                       <p className={styles.body}>{comment.body}</p>
                     )}
-                    {!isEditing && (canEdit || canDelete) ? (
+                    {!isEditing ? (
                       <div className={styles.itemActions}>
+                        <button
+                          type="button"
+                          className={
+                            comment.likedByMe
+                              ? `${styles.likeButton} ${styles.likeButtonActive}`
+                              : styles.likeButton
+                          }
+                          disabled={!canLike || likingId === comment.id}
+                          aria-pressed={comment.likedByMe}
+                          aria-label={`Like (${comment.likeCount})`}
+                          onClick={() => void onToggleLike(comment.id)}
+                        >
+                          ♥ {comment.likeCount}
+                        </button>
                         {canEdit ? (
                           <button
                             type="button"
