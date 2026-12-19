@@ -8,6 +8,7 @@ import {
   createApiDistribution,
   createApiService,
   createCollectTask,
+  createMigrateTask,
 } from './src/service';
 
 const network = createNetwork();
@@ -15,7 +16,11 @@ const database = createDatabase({
   privateSubnetIds: network.privateSubnetIds,
   securityGroupId: network.databaseSecurityGroup.id,
 });
-const secrets = createSecrets(database.databaseUrl);
+const jwtSecretValue = new random.RandomPassword('jwt-secret', {
+  length: 48,
+  special: false,
+});
+const secrets = createSecrets(database.databaseUrl, jwtSecretValue.result);
 const originVerify = new random.RandomPassword('origin-verify', {
   length: 32,
   special: false,
@@ -24,6 +29,11 @@ const originVerify = new random.RandomPassword('origin-verify', {
 const environmentSecrets = [
   { name: 'DATABASE_URL', valueFrom: secrets.databaseUrlSecret.arn },
   { name: 'API_KEY', valueFrom: secrets.tourApiSecret.arn },
+  {
+    name: 'GOOGLE_CLIENT_SECRET',
+    valueFrom: secrets.googleClientSecretSecret.arn,
+  },
+  { name: 'JWT_SECRET', valueFrom: secrets.jwtSecret.arn },
 ];
 const collectSecrets = secrets.discordWebhookSecret
   ? [
@@ -43,6 +53,8 @@ const api = createApiService({
   secretArns: [
     secrets.databaseUrlSecret.arn,
     secrets.tourApiSecret.arn,
+    secrets.googleClientSecretSecret.arn,
+    secrets.jwtSecret.arn,
     ...(secrets.discordWebhookSecret ? [secrets.discordWebhookSecret.arn] : []),
   ],
   environmentSecrets,
@@ -62,6 +74,13 @@ const collectTask = createCollectTask({
   secrets: collectSecrets,
 });
 
+const migrateTask = createMigrateTask({
+  image: api.image,
+  executionRoleArn: api.executionRole.arn,
+  taskRoleArn: api.taskRole.arn,
+  secrets: [{ name: 'DATABASE_URL', valueFrom: secrets.databaseUrlSecret.arn }],
+});
+
 const schedule = createCollectionSchedule({
   clusterArn: api.cluster.arn,
   taskDefinitionArn: collectTask.arn,
@@ -76,3 +95,7 @@ export const ecrRepositoryUrl = api.repository.repositoryUrl;
 export const apiBaseUrl = pulumi.interpolate`https://${distribution.domainName}`;
 export const collectionSchedule = schedule.name;
 export const databaseAddress = database.instance.address;
+export const clusterName = api.cluster.name;
+export const migrateTaskDefinition = migrateTask.family;
+export const taskSubnetIds = network.publicSubnetIds;
+export const taskSecurityGroupId = network.taskSecurityGroup.id;

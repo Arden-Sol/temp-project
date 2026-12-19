@@ -1,5 +1,8 @@
 # pulumi config set --secret tourApiKey <TourAPI service key>
 # pulumi config set corsOrigins https://<project>.vercel.app
+# pulumi config set frontendOrigin https://<project>.vercel.app
+# pulumi config set googleClientId <Google OAuth client id>
+# pulumi config set --secret googleClientSecret <Google OAuth client secret>
 config:
   aws:region: ap-northeast-2
   aws:defaultTags:

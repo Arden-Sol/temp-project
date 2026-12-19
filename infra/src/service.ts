@@ -4,6 +4,8 @@ import {
   apiPort,
   awsRegion,
   corsOrigins,
+  frontendOrigin,
+  googleClientId,
   healthPath,
   imageTag,
   namePrefix,
@@ -302,6 +304,8 @@ function containerDefinitions(args: {
         { name: 'NODE_ENV', value: 'production' },
         { name: 'PORT', value: String(apiPort) },
         { name: 'CORS_ORIGINS', value: corsOrigins },
+        { name: 'GOOGLE_CLIENT_ID', value: googleClientId },
+        { name: 'FRONTEND_ORIGIN', value: frontendOrigin },
       ],
       secrets: args.secrets,
       logConfiguration: {
@@ -361,6 +365,40 @@ export function createCollectTask(args: {
       healthCheck: false,
       // The daily collector is not in the image yet. The task exits until it is.
       command: ['node', 'dist/scripts/collect.js'],
+    }),
+  });
+}
+
+export function createMigrateTask(args: {
+  readonly image: pulumi.Input<string>;
+  readonly executionRoleArn: pulumi.Input<string>;
+  readonly taskRoleArn: pulumi.Input<string>;
+  readonly secrets: readonly SecretRef[];
+}) {
+  const logGroup = new aws.cloudwatch.LogGroup('migrate', {
+    name: `/ecs/${namePrefix}-migrate`,
+    retentionInDays: 14,
+  });
+
+  return new aws.ecs.TaskDefinition('migrate', {
+    family: `${namePrefix}-migrate`,
+    cpu: '256',
+    memory: '512',
+    networkMode: 'awsvpc',
+    requiresCompatibilities: ['FARGATE'],
+    runtimePlatform: {
+      operatingSystemFamily: 'LINUX',
+      cpuArchitecture: 'X86_64',
+    },
+    executionRoleArn: args.executionRoleArn,
+    taskRoleArn: args.taskRoleArn,
+    containerDefinitions: containerDefinitions({
+      name: 'migrate',
+      image: args.image,
+      secrets: args.secrets,
+      logGroupName: logGroup.name,
+      healthCheck: false,
+      command: ['node_modules/.bin/prisma', 'db', 'migrate', '--yes'],
     }),
   });
 }

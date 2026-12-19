@@ -220,6 +220,9 @@ importers:
       jose:
         specifier: ^6.3.1
         version: 6.3.1
+      prisma:
+        specifier: 8.0.0-rc.34
+        version: 8.0.0-rc.34(@types/react@19.3.3)(arktype@2.2.10)(bare-buffer@3.7.4)(magicast@0.5.5)(supports-color@8.1.1)(typanion@3.14.0)(typescript@7.0.2)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.0)(zod@4.6.7)
       reflect-metadata:
         specifier: ^0.2.2
         version: 0.2.2
@@ -251,9 +254,6 @@ importers:
       dotenv-cli:
         specifier: ^11.1.0
         version: 11.1.0
-      prisma:
-        specifier: 8.0.0-rc.34
-        version: 8.0.0-rc.34(@types/react@19.3.3)(arktype@2.2.10)(bare-buffer@3.7.4)(magicast@0.5.5)(supports-color@8.1.1)(typanion@3.14.0)(typescript@7.0.2)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.0)(zod@4.6.7)
       supertest:
         specifier: ^7.0.0
         version: 7.3.2(supports-color@8.1.1)

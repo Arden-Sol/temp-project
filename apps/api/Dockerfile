@@ -14,5 +14,8 @@ FROM node:26-bookworm-slim AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=build /out ./
+COPY --from=build /app/apps/api/prisma.config.ts ./prisma.config.ts
+COPY --from=build /app/apps/api/src/prisma ./src/prisma
+COPY --from=build /app/apps/api/migrations ./migrations
 EXPOSE 4000
 CMD ["node", "dist/main.js"]

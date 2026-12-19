@@ -1,8 +1,16 @@
 import * as aws from '@pulumi/aws';
 import type * as pulumi from '@pulumi/pulumi';
-import { discordWebhookUrl, namePrefix, tourApiKey } from './config';
+import {
+  discordWebhookUrl,
+  googleClientSecret,
+  namePrefix,
+  tourApiKey,
+} from './config';
 
-export function createSecrets(databaseUrl: pulumi.Input<string>) {
+export function createSecrets(
+  databaseUrl: pulumi.Input<string>,
+  jwtSecretValue: pulumi.Input<string>,
+) {
   const databaseUrlSecret = new aws.secretsmanager.Secret('database-url', {
     name: `${namePrefix}/database-url`,
   });
@@ -22,9 +30,31 @@ export function createSecrets(databaseUrl: pulumi.Input<string>) {
     secretString: tourApiKey,
   });
 
+  const googleClientSecretSecret = new aws.secretsmanager.Secret(
+    'google-client-secret',
+    { name: `${namePrefix}/google-client-secret` },
+  );
+  const googleClientSecretVersion = new aws.secretsmanager.SecretVersion(
+    'google-client-secret',
+    {
+      secretId: googleClientSecretSecret.id,
+      secretString: googleClientSecret,
+    },
+  );
+
+  const jwtSecret = new aws.secretsmanager.Secret('jwt-secret', {
+    name: `${namePrefix}/jwt-secret`,
+  });
+  const jwtSecretVersion = new aws.secretsmanager.SecretVersion('jwt-secret', {
+    secretId: jwtSecret.id,
+    secretString: jwtSecretValue,
+  });
+
   const versions: aws.secretsmanager.SecretVersion[] = [
     databaseUrlVersion,
     tourApiVersion,
+    googleClientSecretVersion,
+    jwtSecretVersion,
   ];
 
   let discordWebhookSecret: aws.secretsmanager.Secret | undefined;
@@ -43,6 +73,8 @@ export function createSecrets(databaseUrl: pulumi.Input<string>) {
   return {
     databaseUrlSecret,
     tourApiSecret,
+    googleClientSecretSecret,
+    jwtSecret,
     discordWebhookSecret,
     versions,
   };
