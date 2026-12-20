@@ -5,3 +5,7 @@ config:
   nori:corsOrigins: http://localhost:3000
   nori:tourApiKey:
     secure: v1:IUShmgSjRKnZbDzx:ZY0bpfyI/EYaGlRMKBzaGGlrWkQJtCdyEYbw/rx4LeVnHioYpI52wnDd3lwFxBEie38/HgOOU+0TMXgqEZFIYxWD4iVEh3luKnIo48xbzEk=
+  nori:googleClientId: 1057303260018-4jtbl6g60oms712j2i10lh5kir0sd0ib.apps.googleusercontent.com
+  nori:googleClientSecret:
+    secure: v1:honyZE0uN8bMT26q:rwWs8zl22bMlFdTR4amam3V89Mr82nNpKT7VJlLDufd1j/YZu5qzHhUyiccKh1Np4w5c
+  nori:frontendOrigin: http://localhost:3000
